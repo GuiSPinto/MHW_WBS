@@ -476,6 +476,20 @@ list(
     format = "file"
   ),
 
+  # --- Fingerprinting report ---------------------------------------------
+  tar_target(
+    fingerprinting_report,
+    {
+      source(here::here("R", "render_fingerprinting_report.R"))
+      render_fingerprinting_report(
+        fp_dlm_seasonal, fp_dlm_seasonal_summary,
+        fp_dlm, fp_tls, fp_of, counterfactual_summary,
+        here::here("outputs", "reports", "fingerprinting_report.md")
+      )
+    },
+    format = "file"
+  ),
+
   # --- Reports for changepoint + ToE -------------------------------------
   tar_target(
     changepoint_report,
