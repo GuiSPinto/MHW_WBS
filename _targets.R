@@ -29,6 +29,7 @@ source("R/fig_02_fingerprinting.R")
 source("R/fig_03_mhw_risk.R")
 source("R/fig_04_event_attribution.R")
 source("R/fig_05_record_shattering.R")
+source("R/inject_numbers.R")
 
 # --- Sources --------------------------------------------------------------
 # Authoritative source paths (identified during Task 7 audit).
@@ -686,6 +687,8 @@ list(
         updates[[paste0(prefix, ".far")]] <- r$far
         updates[[paste0(prefix, ".pr_ci_lower")]] <- r$pr_ci_lower
         updates[[paste0(prefix, ".pr_ci_upper")]] <- r$pr_ci_upper
+        updates[[paste0(prefix, ".far_ci_lower")]] <- r$far_ci_lower
+        updates[[paste0(prefix, ".far_ci_upper")]] <- r$far_ci_upper
       }
       hl <- event_attribution$main |>
         dplyr::filter(.data$series_id == "sd22_bottom",
@@ -722,6 +725,27 @@ list(
     render_eva_report(eva_result,
                        here::here("outputs", "reports", "eva_report.md"))
   }, format = "file"),
+
+  # --- Manuscript draft (numbers auto-injected) --------------------------
+  tar_target(
+    manuscript_template_file,
+    here::here("manuscript", "draft_template.md"),
+    format = "file"
+  ),
+  tar_target(
+    manuscript_draft,
+    {
+      # Force numbers manifest dependency by referencing the targets
+      # that write into outputs/numbers.json
+      .deps <- list(numbers_phase2, numbers_phase3, numbers_phase4, numbers_phase5)
+      inject_numbers(
+        template_path = manuscript_template_file,
+        numbers_path  = here::here("outputs", "numbers.json"),
+        out_path      = here::here("manuscript", "draft.md")
+      )
+    },
+    format = "file"
+  ),
 
   # --- Publication figures -----------------------------------------------
   tar_target(figure_01, build_fig_01()),

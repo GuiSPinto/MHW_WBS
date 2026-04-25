@@ -346,5 +346,13 @@
   "event_attribution.sd24_bottom.e2_150.pr_ci_lower": 1.10526315789474,
   "event_attribution.sd24_bottom.e2_150.pr_ci_upper": 3,
   "event_attribution.headline.pr": 4.2,
-  "event_attribution.headline.far": 0.761904761904762
+  "event_attribution.headline.far": 0.761904761904762,
+  "event_attribution.sd22_surface.e2_150.far_ci_lower": 0.173913043478261,
+  "event_attribution.sd22_surface.e2_150.far_ci_upper": 0.695652173913043,
+  "event_attribution.sd22_bottom.e2_150.far_ci_lower": 0.476190476190476,
+  "event_attribution.sd22_bottom.e2_150.far_ci_upper": 0.956521739130435,
+  "event_attribution.sd24_surface.e2_150.far_ci_lower": 0.173913043478261,
+  "event_attribution.sd24_surface.e2_150.far_ci_upper": 0.695652173913043,
+  "event_attribution.sd24_bottom.e2_150.far_ci_lower": 0.0952380952380952,
+  "event_attribution.sd24_bottom.e2_150.far_ci_upper": 0.666666666666667
 }
