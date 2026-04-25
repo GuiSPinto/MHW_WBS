@@ -3,7 +3,7 @@ library(tarchetypes)
 
 tar_option_set(
   packages = c("tidyverse", "lubridate", "yaml", "here",
-               "changepoint", "strucchange", "boot", "jsonlite"),
+               "changepoint", "strucchange", "boot", "jsonlite", "KFAS"),
   format = "rds"
 )
 
@@ -13,6 +13,10 @@ source("R/seasonal_means.R")
 source("R/06_changepoint.R")
 source("R/01_toe.R")
 source("R/numbers_io.R")
+source("R/annual_means.R")
+source("R/02_fingerprinting.R")
+source("R/02_fingerprinting_seasonal.R")
+source("R/02_counterfactual.R")
 
 # --- Sources --------------------------------------------------------------
 # Authoritative source paths (identified during Task 7 audit).
@@ -278,6 +282,195 @@ list(
       updates[["snr.primary.range_max"]] <- max(toe_primary$snr, na.rm = TRUE)
       updates[["toe.primary.n_emerged"]] <- sum(!is.na(toe_primary$toe_year))
       updates[["toe.primary.n_total"]] <- nrow(toe_primary)
+      update_numbers(updates)
+    },
+    format = "file"
+  ),
+
+  # --- Annual means (for fingerprinting) ---------------------------------
+  tar_target(annual_sd22_surface,
+             annual_means(sd22_surface) |> dplyr::mutate(series_id = "sd22_surface", .before = 1)),
+  tar_target(annual_sd22_bottom,
+             annual_means(sd22_bottom)  |> dplyr::mutate(series_id = "sd22_bottom",  .before = 1)),
+  tar_target(annual_sd24_surface,
+             annual_means(sd24_surface) |> dplyr::mutate(series_id = "sd24_surface", .before = 1)),
+  tar_target(annual_sd24_bottom,
+             annual_means(sd24_bottom)  |> dplyr::mutate(series_id = "sd24_bottom",  .before = 1)),
+  tar_target(
+    annual_temp_table,
+    dplyr::bind_rows(annual_sd22_surface, annual_sd22_bottom,
+                     annual_sd24_surface, annual_sd24_bottom)
+  ),
+  tar_target(
+    annual_means_csv,
+    {
+      readr::write_csv(annual_temp_table, here::here("outputs", "tables", "annual_means.csv"))
+      here::here("outputs", "tables", "annual_means.csv")
+    },
+    format = "file"
+  ),
+  tar_target(annual_gmst, annual_driver(gmst_monthly)),
+  tar_target(annual_nao,  annual_driver(nao_monthly)),
+  tar_target(annual_amo,  annual_driver(amo_monthly)),
+  tar_target(driver_list,
+             list(GMST = annual_gmst, NAO = annual_nao, AMO = annual_amo)),
+
+  # --- Fingerprinting (DLM headline; TLS + OF as sensitivity) ------------
+  tar_target(fp_dlm, run_dlm_all(annual_temp_table, driver_list)),
+  tar_target(fp_tls, run_tls_all(annual_temp_table, driver_list,
+                                  block_len = 4, n_boot = 1500)),
+  tar_target(fp_of,  run_of_all(annual_temp_table, n_boot = 1000)),
+  tar_target(
+    fingerprinting_csvs,
+    write_fingerprinting_outputs(
+      fp_dlm, fp_tls, fp_of,
+      list(dlm = here::here("outputs", "tables", "fingerprinting_dlm.csv"),
+           tls = here::here("outputs", "tables", "fingerprinting_tls.csv"),
+           of  = here::here("outputs", "tables", "fingerprinting_of.csv"))
+    )
+  ),
+
+  # --- Seasonal DLM with lag optimization (HEADLINE) ---------------------
+  tar_target(seasonal_gmst, seasonal_driver_means(gmst_monthly)),
+  tar_target(seasonal_nao,  seasonal_driver_means(nao_monthly)),
+  tar_target(seasonal_amo,  seasonal_driver_means(amo_monthly)),
+  tar_target(seasonal_drivers,
+             list(GMST = seasonal_gmst, NAO = seasonal_nao, AMO = seasonal_amo)),
+  tar_target(
+    fp_dlm_seasonal,
+    run_dlm_seasonal_all(
+      seasonal_means_table,
+      seasonal_drivers,
+      lag_grids = list(
+        GMST = parameters$fingerprinting$tls$nao_lag_search[1]:parameters$fingerprinting$tls$nao_lag_search[2],
+        NAO  = parameters$fingerprinting$tls$nao_lag_search[1]:parameters$fingerprinting$tls$nao_lag_search[2],
+        AMO  = parameters$fingerprinting$tls$amo_lag_search[1]:parameters$fingerprinting$tls$amo_lag_search[2]
+      )
+    )
+  ),
+  tar_target(
+    fp_dlm_seasonal_summary,
+    summarise_seasonal_to_series(fp_dlm_seasonal)
+  ),
+  tar_target(
+    fp_dlm_seasonal_csv,
+    {
+      readr::write_csv(fp_dlm_seasonal, here::here("outputs", "tables", "fingerprinting_dlm_seasonal.csv"))
+      readr::write_csv(fp_dlm_seasonal_summary, here::here("outputs", "tables", "fingerprinting_dlm_seasonal_summary.csv"))
+      here::here("outputs", "tables", "fingerprinting_dlm_seasonal.csv")
+    },
+    format = "file"
+  ),
+
+  # --- Counterfactual reconstruction (GMST + AMO via DLM coeffs) ---------
+  tar_target(
+    daily_gmst,
+    monthly_to_daily(gmst_monthly,
+                     series_config$date_range$start,
+                     series_config$date_range$end)
+  ),
+  tar_target(
+    daily_amo,
+    monthly_to_daily(amo_monthly,
+                     series_config$date_range$start,
+                     series_config$date_range$end)
+  ),
+  tar_target(
+    cf_baseline_means,
+    {
+      bw <- parameters$baselines$primary
+      list(
+        GMST = mean(annual_gmst$value[annual_gmst$year >= bw[1] &
+                                       annual_gmst$year <= bw[2]], na.rm = TRUE),
+        AMO  = mean(annual_amo$value[annual_amo$year >= bw[1] &
+                                      annual_amo$year <= bw[2]], na.rm = TRUE)
+      )
+    }
+  ),
+  tar_target(
+    cf_gammas,
+    {
+      # HEADLINE: counterfactual uses seasonal-DLM median γ per (series × driver)
+      g_gmst <- fp_dlm_seasonal_summary |> dplyr::filter(.data$driver == "GMST")
+      g_amo  <- fp_dlm_seasonal_summary |> dplyr::filter(.data$driver == "AMO")
+      list(
+        GMST = stats::setNames(g_gmst$gamma_median_seasons, g_gmst$series_id),
+        AMO  = stats::setNames(g_amo$gamma_median_seasons,  g_amo$series_id)
+      )
+    }
+  ),
+  tar_target(
+    counterfactual_summary,
+    {
+      drivers <- list(GMST = daily_gmst, AMO = daily_amo)
+      bw <- parameters$baselines$primary
+      series_data <- list(
+        sd22_surface = sd22_surface, sd22_bottom = sd22_bottom,
+        sd24_surface = sd24_surface, sd24_bottom = sd24_bottom
+      )
+      out <- purrr::imap_dfr(series_data, function(obs, sid) {
+        gammas <- list(
+          GMST = cf_gammas$GMST[[sid]],
+          AMO  = cf_gammas$AMO[[sid]]
+        )
+        cf <- build_counterfactual(obs, drivers, gammas, cf_baseline_means)
+        s <- summarise_counterfactual(cf, bw)
+        s$series_id <- sid
+        s
+      })
+      readr::write_csv(out, here::here("outputs", "tables", "counterfactual_summary.csv"))
+      out
+    }
+  ),
+  # --- Numbers manifest (Phase 3) ----------------------------------------
+  tar_target(
+    numbers_phase3,
+    {
+      updates <- list()
+      for (i in seq_len(nrow(fp_dlm))) {
+        r <- fp_dlm[i, ]
+        prefix <- sprintf("fp.dlm.%s.%s", r$series_id, tolower(r$driver))
+        updates[[paste0(prefix, ".gamma")]] <- r$gamma
+        updates[[paste0(prefix, ".ci_lower")]] <- r$ci_lower
+        updates[[paste0(prefix, ".ci_upper")]] <- r$ci_upper
+        updates[[paste0(prefix, ".detected")]] <- r$detected
+      }
+      # Annual DLM (sensitivity)
+      for (drv in c("GMST", "NAO", "AMO")) {
+        sub <- fp_dlm |> dplyr::filter(.data$driver == drv)
+        updates[[sprintf("fp.dlm_annual.%s.range_min", tolower(drv))]] <- min(sub$gamma, na.rm = TRUE)
+        updates[[sprintf("fp.dlm_annual.%s.range_max", tolower(drv))]] <- max(sub$gamma, na.rm = TRUE)
+      }
+      # Seasonal DLM (HEADLINE)
+      for (drv in c("GMST", "NAO", "AMO")) {
+        sub <- fp_dlm_seasonal |> dplyr::filter(.data$driver == drv, !is.na(.data$gamma))
+        if (nrow(sub) == 0L) next
+        for (i in seq_len(nrow(sub))) {
+          r <- sub[i, ]
+          prefix <- sprintf("fp.dlm_seasonal.%s.%s.%s",
+                             r$series_id, tolower(r$season), tolower(r$driver))
+          updates[[paste0(prefix, ".gamma")]] <- r$gamma
+          updates[[paste0(prefix, ".best_lag")]] <- r$best_lag
+          updates[[paste0(prefix, ".detected")]] <- r$detected
+        }
+        updates[[sprintf("fp.dlm_seasonal.%s.range_min", tolower(drv))]] <- min(sub$gamma, na.rm = TRUE)
+        updates[[sprintf("fp.dlm_seasonal.%s.range_max", tolower(drv))]] <- max(sub$gamma, na.rm = TRUE)
+        updates[[sprintf("fp.dlm_seasonal.%s.n_detected", tolower(drv))]] <- sum(sub$detected, na.rm = TRUE)
+        updates[[sprintf("fp.dlm_seasonal.%s.n_total", tolower(drv))]] <- nrow(sub)
+      }
+      cf <- counterfactual_summary
+      post <- cf |> dplyr::filter(.data$year >= 2010)
+      per_series <- post |> dplyr::group_by(.data$series_id) |>
+        dplyr::summarise(total_attributable = sum(.data$attributable_days, na.rm = TRUE),
+                         .groups = "drop")
+      for (i in seq_len(nrow(per_series))) {
+        updates[[sprintf("counterfactual.attributable_mhw_days_post2010.%s",
+                         per_series$series_id[i])]] <- per_series$total_attributable[i]
+      }
+      updates[["counterfactual.attributable_mhw_days_post2010.range_min"]] <-
+        min(per_series$total_attributable, na.rm = TRUE)
+      updates[["counterfactual.attributable_mhw_days_post2010.range_max"]] <-
+        max(per_series$total_attributable, na.rm = TRUE)
       update_numbers(updates)
     },
     format = "file"
