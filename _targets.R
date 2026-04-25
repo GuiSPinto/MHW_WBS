@@ -283,6 +283,30 @@ list(
     format = "file"
   ),
 
+  # --- Reports for changepoint + ToE -------------------------------------
+  tar_target(
+    changepoint_report,
+    {
+      source(here::here("R", "render_changepoint_report.R"))
+      render_changepoint_report(
+        changepoint_all, changepoint_consensus_table,
+        here::here("outputs", "reports", "changepoint_report.md")
+      )
+    },
+    format = "file"
+  ),
+  tar_target(
+    toe_report,
+    {
+      source(here::here("R", "render_toe_report.R"))
+      render_toe_report(
+        toe_primary, toe_conservative, toe_wmo,
+        here::here("outputs", "reports", "toe_report.md")
+      )
+    },
+    format = "file"
+  ),
+
   # --- Session info (regenerated every run) ------------------------------
   tar_target(
     session_info,
