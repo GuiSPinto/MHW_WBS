@@ -625,6 +625,23 @@ list(
     format = "file"
   ),
 
+  # --- Phase 4 reports ---------------------------------------------------
+  tar_target(probabilistic_report, {
+    source(here::here("R", "render_probabilistic_report.R"))
+    render_probabilistic_report(probabilistic_attribution,
+                                 here::here("outputs", "reports", "probabilistic_report.md"))
+  }, format = "file"),
+  tar_target(mhw_attribution_report, {
+    source(here::here("R", "render_mhw_attribution_report.R"))
+    render_mhw_attribution_report(mhw_attribution,
+                                   here::here("outputs", "reports", "mhw_attribution_report.md"))
+  }, format = "file"),
+  tar_target(eva_report, {
+    source(here::here("R", "render_eva_report.R"))
+    render_eva_report(eva_result,
+                       here::here("outputs", "reports", "eva_report.md"))
+  }, format = "file"),
+
   # --- Session info (regenerated every run) ------------------------------
   tar_target(
     session_info,
