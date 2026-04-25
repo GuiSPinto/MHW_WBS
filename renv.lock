@@ -118,6 +118,29 @@
       "Maintainer": "Brian Ripley <Brian.Ripley@R-project.org>",
       "Repository": "CRAN"
     },
+    "Lmoments": {
+      "Package": "Lmoments",
+      "Version": "1.3-2",
+      "Source": "Repository",
+      "Date": "2025-09-17",
+      "Title": "L-Moments and Quantile Mixtures",
+      "Authors@R": "c(person(\"Juha\", \"Karvanen\", email = \"juha.karvanen@iki.fi\", role = c(\"cre\", \"aut\")), person(\"Santeri\", \"Karppinen\", email = \"santeri.j.karppinen@jyu.fi\", role = \"aut\"))",
+      "Maintainer": "Juha Karvanen <juha.karvanen@iki.fi>",
+      "Description": "Contains functions to estimate L-moments and trimmed L-moments from the data. Also contains functions to estimate the parameters of the normal polynomial quantile mixture and the Cauchy polynomial quantile mixture from L-moments and trimmed L-moments.",
+      "Imports": [
+        "stats",
+        "Rcpp"
+      ],
+      "LinkingTo": [
+        "Rcpp",
+        "RcppArmadillo"
+      ],
+      "License": "GPL-2",
+      "URL": "https://users.jyu.fi/~jutakarv/",
+      "NeedsCompilation": "yes",
+      "Author": "Juha Karvanen [cre, aut], Santeri Karppinen [aut]",
+      "Repository": "CRAN"
+    },
     "MASS": {
       "Package": "MASS",
       "Version": "7.3-65",
@@ -240,6 +263,107 @@
       "Description": "Provides color schemes for maps (and other graphics) designed by Cynthia Brewer as described at http://colorbrewer2.org.",
       "License": "Apache License 2.0",
       "NeedsCompilation": "no",
+      "Repository": "CRAN"
+    },
+    "Rcpp": {
+      "Package": "Rcpp",
+      "Version": "1.1.1-1.1",
+      "Source": "Repository",
+      "Title": "Seamless R and C++ Integration",
+      "Date": "2026-04-19",
+      "Authors@R": "c(person(\"Dirk\", \"Eddelbuettel\", role = c(\"aut\", \"cre\"), email = \"edd@debian.org\", comment = c(ORCID = \"0000-0001-6419-907X\")), person(\"Romain\", \"Francois\", role = \"aut\", comment = c(ORCID = \"0000-0002-2444-4226\")), person(\"JJ\", \"Allaire\", role = \"aut\", comment = c(ORCID = \"0000-0003-0174-9868\")), person(\"Kevin\", \"Ushey\", role = \"aut\", comment = c(ORCID = \"0000-0003-2880-7407\")), person(\"Qiang\", \"Kou\", role = \"aut\", comment = c(ORCID = \"0000-0001-6786-5453\")), person(\"Nathan\", \"Russell\", role = \"aut\"), person(\"Iñaki\", \"Ucar\", role = \"aut\", comment = c(ORCID = \"0000-0001-6403-5550\")), person(\"Doug\", \"Bates\", role = \"aut\", comment = c(ORCID = \"0000-0001-8316-9503\")), person(\"John\", \"Chambers\", role = \"aut\"))",
+      "Description": "The 'Rcpp' package provides R functions as well as C++ classes which offer a seamless integration of R and C++. Many R data types and objects can be mapped back and forth to C++ equivalents which facilitates both writing of new code as well as easier integration of third-party libraries. Documentation about 'Rcpp' is provided by several vignettes included in this package, via the 'Rcpp Gallery' site at <https://gallery.rcpp.org>, the paper by Eddelbuettel and Francois (2011, <doi:10.18637/jss.v040.i08>), the book by Eddelbuettel (2013, <doi:10.1007/978-1-4614-6868-4>) and the paper by Eddelbuettel and Balamuta (2018, <doi:10.1080/00031305.2017.1375990>); see 'citation(\"Rcpp\")' for details.",
+      "Depends": [
+        "R (>= 3.5.0)"
+      ],
+      "Imports": [
+        "methods",
+        "utils"
+      ],
+      "Suggests": [
+        "tinytest",
+        "inline",
+        "rbenchmark",
+        "pkgKitten (>= 0.1.2)"
+      ],
+      "URL": "https://www.rcpp.org, https://dirk.eddelbuettel.com/code/rcpp.html, https://github.com/RcppCore/Rcpp",
+      "License": "GPL (>= 2)",
+      "BugReports": "https://github.com/RcppCore/Rcpp/issues",
+      "MailingList": "rcpp-devel@lists.r-forge.r-project.org",
+      "RoxygenNote": "6.1.1",
+      "Encoding": "UTF-8",
+      "VignetteBuilder": "Rcpp",
+      "NeedsCompilation": "yes",
+      "Author": "Dirk Eddelbuettel [aut, cre] (ORCID: <https://orcid.org/0000-0001-6419-907X>), Romain Francois [aut] (ORCID: <https://orcid.org/0000-0002-2444-4226>), JJ Allaire [aut] (ORCID: <https://orcid.org/0000-0003-0174-9868>), Kevin Ushey [aut] (ORCID: <https://orcid.org/0000-0003-2880-7407>), Qiang Kou [aut] (ORCID: <https://orcid.org/0000-0001-6786-5453>), Nathan Russell [aut], Iñaki Ucar [aut] (ORCID: <https://orcid.org/0000-0001-6403-5550>), Doug Bates [aut] (ORCID: <https://orcid.org/0000-0001-8316-9503>), John Chambers [aut]",
+      "Maintainer": "Dirk Eddelbuettel <edd@debian.org>",
+      "Repository": "CRAN"
+    },
+    "RcppArmadillo": {
+      "Package": "RcppArmadillo",
+      "Version": "15.2.6-1",
+      "Source": "Repository",
+      "Type": "Package",
+      "Title": "'Rcpp' Integration for the 'Armadillo' Templated Linear Algebra Library",
+      "Date": "2026-04-20",
+      "Authors@R": "c(person(\"Dirk\", \"Eddelbuettel\", role = c(\"aut\", \"cre\"), email = \"edd@debian.org\", comment = c(ORCID = \"0000-0001-6419-907X\")), person(\"Romain\", \"Francois\", role = \"aut\", comment = c(ORCID = \"0000-0002-2444-4226\")), person(\"Doug\", \"Bates\", role = \"aut\", comment = c(ORCID = \"0000-0001-8316-9503\")), person(\"Binxiang\", \"Ni\", role = \"aut\"), person(\"Conrad\", \"Sanderson\", role = \"aut\", comment = c(ORCID = \"0000-0002-0049-4501\")))",
+      "Description": "'Armadillo' is a templated C++ linear algebra library aiming towards a good balance between speed and ease of use. It provides high-level syntax and functionality deliberately similar to Matlab. It is useful for algorithm development directly in C++, or quick conversion of research code into production environments. It provides efficient classes for vectors, matrices and cubes where dense and sparse matrices are supported. Integer, floating point and complex numbers are supported. A sophisticated expression evaluator (based on template meta-programming) automatically combines several operations to increase speed and efficiency. Dynamic evaluation automatically chooses optimal code paths based on detected matrix structures. Matrix decompositions are provided through integration with LAPACK, or one of its high performance drop-in replacements (such as 'MKL' or 'OpenBLAS'). It can automatically use 'OpenMP' multi-threading (parallelisation) to speed up computationally expensive operations. . The 'RcppArmadillo' package includes the header files from the 'Armadillo' library; users do not need to install 'Armadillo' itself in order to use 'RcppArmadillo'. Starting from release 15.0.0, the minimum compilation standard is C++14. . Since release 7.800.0, 'Armadillo' is licensed under Apache License 2; previous releases were under licensed as MPL 2.0 from version 3.800.0 onwards and LGPL-3 prior to that; 'RcppArmadillo' (the 'Rcpp' bindings/bridge to Armadillo) is licensed under the GNU GPL version 2 or later, as is the rest of 'Rcpp'.",
+      "License": "GPL (>= 2)",
+      "LazyLoad": "yes",
+      "Depends": [
+        "R (>= 3.3.0)"
+      ],
+      "LinkingTo": [
+        "Rcpp"
+      ],
+      "Imports": [
+        "Rcpp (>= 1.1.1)",
+        "stats",
+        "utils",
+        "methods"
+      ],
+      "Suggests": [
+        "tinytest",
+        "Matrix (>= 1.3.0)",
+        "pkgKitten",
+        "reticulate",
+        "slam"
+      ],
+      "URL": "https://github.com/RcppCore/RcppArmadillo, https://dirk.eddelbuettel.com/code/rcpp.armadillo.html",
+      "BugReports": "https://github.com/RcppCore/RcppArmadillo/issues",
+      "RoxygenNote": "6.0.1",
+      "Encoding": "UTF-8",
+      "VignetteBuilder": "Rcpp",
+      "NeedsCompilation": "yes",
+      "Author": "Dirk Eddelbuettel [aut, cre] (ORCID: <https://orcid.org/0000-0001-6419-907X>), Romain Francois [aut] (ORCID: <https://orcid.org/0000-0002-2444-4226>), Doug Bates [aut] (ORCID: <https://orcid.org/0000-0001-8316-9503>), Binxiang Ni [aut], Conrad Sanderson [aut] (ORCID: <https://orcid.org/0000-0002-0049-4501>)",
+      "Maintainer": "Dirk Eddelbuettel <edd@debian.org>",
+      "Repository": "CRAN"
+    },
+    "RcppRoll": {
+      "Package": "RcppRoll",
+      "Version": "0.3.2",
+      "Source": "Repository",
+      "Type": "Package",
+      "Title": "Efficient Rolling / Windowed Operations",
+      "Authors@R": "person(\"Kevin\", \"Ushey\", role = c(\"aut\", \"cre\"), email = \"kevinushey@gmail.com\")",
+      "Maintainer": "Kevin Ushey <kevinushey@gmail.com>",
+      "Description": "Provides fast and efficient routines for common rolling / windowed operations. Routines for the efficient computation of windowed mean, median, sum, product, minimum, maximum, standard deviation and variance are provided.",
+      "License": "GPL (>= 2)",
+      "Depends": [
+        "R (>= 2.15.1)"
+      ],
+      "Suggests": [
+        "zoo",
+        "testthat"
+      ],
+      "Imports": [
+        "Rcpp"
+      ],
+      "LinkingTo": [
+        "Rcpp"
+      ],
+      "RoxygenNote": "6.0.1",
+      "NeedsCompilation": "yes",
+      "Author": "Kevin Ushey [aut, cre]",
       "Repository": "CRAN"
     },
     "S7": {
@@ -1348,6 +1472,23 @@
       "Maintainer": "Dirk Eddelbuettel <edd@debian.org>",
       "Repository": "CRAN"
     },
+    "distillery": {
+      "Package": "distillery",
+      "Version": "1.2-2",
+      "Source": "Repository",
+      "Date": "2024-11-26",
+      "Title": "Method Functions for Confidence Intervals and to Distill Information from an Object",
+      "Authors@R": "c(person(\"Eric\", \"Gilleland\", role = c(\"aut\", \"cre\" ), email = \"eric.gilleland@colostate.edu\", comment = c(ORCID=\"0000-0002-8058-7643\") ) )",
+      "Author": "Eric Gilleland [aut, cre] (<https://orcid.org/0000-0002-8058-7643>)",
+      "Maintainer": "Eric Gilleland <eric.gilleland@colostate.edu>",
+      "Depends": [
+        "R (>= 2.10.0)"
+      ],
+      "Description": "Some very simple method functions for confidence interval calculation, bootstrap resampling aimed at atmospheric science applications, and to distill pertinent information from a potentially complex object; primarily used in common with packages extRemes and SpatialVx.  To reference this package and for a tutorial on the bootstrap functions, please see Gilleland (2020) <doi: 10.1175/JTECH-D-20-0069.1> and Gilleland (2020) <doi: 10.1175/JTECH-D-20-0070.1>.",
+      "License": "GPL (>= 2)",
+      "NeedsCompilation": "no",
+      "Repository": "CRAN"
+    },
     "dplyr": {
       "Package": "dplyr",
       "Version": "1.2.1",
@@ -1486,6 +1627,58 @@
       "Maintainer": "Hadley Wickham <hadley@posit.co>",
       "Repository": "CRAN"
     },
+    "evd": {
+      "Package": "evd",
+      "Version": "2.3-7.1",
+      "Source": "Repository",
+      "Date": "2024-04-23",
+      "Title": "Functions for Extreme Value Distributions",
+      "Author": "Alec Stephenson. Function fbvpot by Chris Ferro.",
+      "Maintainer": "Alec Stephenson <alec_stephenson@hotmail.com>",
+      "Imports": [
+        "stats",
+        "grDevices",
+        "graphics"
+      ],
+      "Suggests": [
+        "interp"
+      ],
+      "Description": "Extends simulation, distribution, quantile and density functions to univariate and multivariate parametric extreme value distributions, and provides fitting functions which calculate maximum likelihood estimates for univariate and bivariate maxima models, and for univariate and bivariate threshold models.",
+      "LazyData": "yes",
+      "License": "GPL-3",
+      "NeedsCompilation": "yes",
+      "Repository": "CRAN",
+      "Depends": [
+        "R (>= 2.10)"
+      ]
+    },
+    "extRemes": {
+      "Package": "extRemes",
+      "Version": "2.2-1",
+      "Source": "Repository",
+      "Date": "2025-05-16",
+      "Title": "Extreme Value Analysis",
+      "Authors@R": "person(given = \"Eric\", family = \"Gilleland\", role = c(\"aut\", \"cre\"), email = \"eric.gilleland@colostate.edu\", comment = c( ORCID = \"0000-0002-8058-7643\" ))",
+      "Author": "Eric Gilleland [aut, cre] (ORCID: <https://orcid.org/0000-0002-8058-7643>)",
+      "Maintainer": "Eric Gilleland <eric.gilleland@colostate.edu>",
+      "Depends": [
+        "R (>= 2.10.0)",
+        "Lmoments",
+        "distillery (>= 1.0-4)"
+      ],
+      "Imports": [
+        "graphics",
+        "stats",
+        "methods"
+      ],
+      "Suggests": [
+        "fields"
+      ],
+      "Description": "General functions for performing extreme value analysis.  In particular, allows for inclusion of covariates into the parameters of the extreme-value distributions, as well as estimation through MLE, L-moments, generalized (penalized) MLE (GMLE), as well as Bayes.  Inference methods include parametric normal approximation, profile-likelihood, Bayes, and bootstrapping.  Some bivariate functionality and dependence checking (e.g., auto-tail dependence function plot, extremal index estimation) is also included.  For a tutorial, see Gilleland and Katz (2016) <doi: 10.18637/jss.v072.i08> and for bootstrapping, please see Gilleland (2020) <doi: 10.1175/JTECH-D-20-0070.1>.",
+      "License": "GPL (>= 2)",
+      "NeedsCompilation": "no",
+      "Repository": "CRAN"
+    },
     "farver": {
       "Package": "farver",
       "Version": "2.1.2",
@@ -1527,6 +1720,19 @@
       "NeedsCompilation": "yes",
       "Author": "Winston Chang [aut, cre], Posit Software, PBC [cph, fnd], Tessil [cph] (hopscotch_map library)",
       "Maintainer": "Winston Chang <winston@posit.co>",
+      "Repository": "CRAN"
+    },
+    "fasttime": {
+      "Package": "fasttime",
+      "Version": "1.1-0",
+      "Source": "Repository",
+      "Title": "Fast Utility Function for Time Parsing and Conversion",
+      "Author": "Simon Urbanek <simon.urbanek@r-project.org>",
+      "Maintainer": "Simon Urbanek <simon.urbanek@r-project.org>",
+      "Description": "Fast functions for timestamp manipulation that avoid system calls and take shortcuts to facilitate operations on very large data.",
+      "License": "GPL-2",
+      "URL": "http://www.rforge.net/fasttime",
+      "NeedsCompilation": "yes",
       "Repository": "CRAN"
     },
     "fontawesome": {
@@ -2061,6 +2267,61 @@
       "Maintainer": "Hadley Wickham <hadley@posit.co>",
       "Repository": "CRAN"
     },
+    "heatwaveR": {
+      "Package": "heatwaveR",
+      "Version": "0.5.5",
+      "Source": "Repository",
+      "Date": "2026-01-13",
+      "Title": "Detect Heatwaves and Cold-Spells",
+      "Description": "The different methods for defining, detecting, and categorising the extreme events  known as heatwaves or cold-spells, as first proposed in Hobday et al. (2016) <doi: 10.1016/j.pocean.2015.12.014>  and Hobday et al. (2018) <https://www.jstor.org/stable/26542662>. The functions in this package work on both air  and water temperature data of hourly and daily temporal resolution. These detection algorithms may be used on  non-temperature data as well.",
+      "Type": "Package",
+      "Authors@R": "c(person(\"Robert W.\", \"Schlegel\", role = c(\"aut\", \"cre\", \"ctb\"), email = \"robwschlegel@gmail.com\", comment = c(ORCID = \"0000-0002-0705-1287\")), person(\"Albertus J.\", \"Smit\", role = c(\"aut\", \"ctb\"), comment = c(ORCID = \"0000-0002-3799-6126\")))",
+      "Maintainer": "Robert W. Schlegel <robwschlegel@gmail.com>",
+      "License": "MIT + file LICENSE",
+      "Encoding": "UTF-8",
+      "LazyData": "true",
+      "ByteCompile": "true",
+      "RoxygenNote": "7.3.3",
+      "Depends": [
+        "R (>= 3.0.2)"
+      ],
+      "Suggests": [
+        "covr",
+        "doParallel",
+        "dplyr",
+        "ggpubr",
+        "knitr",
+        "lubridate",
+        "ncdf4",
+        "plyr",
+        "rerddap",
+        "rmarkdown",
+        "stringr",
+        "testthat",
+        "tibble",
+        "tidync",
+        "tidyr"
+      ],
+      "Imports": [
+        "data.table",
+        "fasttime",
+        "ggplot2",
+        "Rcpp",
+        "RcppRoll",
+        "stats",
+        "utils"
+      ],
+      "LinkingTo": [
+        "Rcpp (>= 0.12.16)",
+        "RcppArmadillo"
+      ],
+      "NeedsCompilation": "yes",
+      "VignetteBuilder": "knitr",
+      "URL": "https://robwschlegel.github.io/heatwaveR/index.html, https://github.com/robwschlegel/heatwaveR",
+      "BugReports": "https://github.com/robwschlegel/heatwaveR/issues",
+      "Author": "Robert W. Schlegel [aut, cre, ctb] (ORCID: <https://orcid.org/0000-0002-0705-1287>), Albertus J. Smit [aut, ctb] (ORCID: <https://orcid.org/0000-0002-3799-6126>)",
+      "Repository": "CRAN"
+    },
     "here": {
       "Package": "here",
       "Version": "1.0.2",
@@ -2339,6 +2600,24 @@
       "NeedsCompilation": "yes",
       "Author": "Gábor Csárdi [aut] (ORCID: <https://orcid.org/0000-0001-7098-9676>), Tamás Nepusz [aut] (ORCID: <https://orcid.org/0000-0002-1451-338X>), Vincent Traag [aut] (ORCID: <https://orcid.org/0000-0003-3170-3879>), Szabolcs Horvát [aut] (ORCID: <https://orcid.org/0000-0002-3100-523X>), Fabio Zanini [aut] (ORCID: <https://orcid.org/0000-0001-7097-8539>), Daniel Noom [aut], Kirill Müller [aut, cre] (ORCID: <https://orcid.org/0000-0002-1416-3412>), Michael Antonov [ctb], Chan Zuckerberg Initiative [fnd] (ROR: <https://ror.org/02qenvm24>), David Schoch [aut] (ORCID: <https://orcid.org/0000-0003-2952-4812>), Maëlle Salmon [aut] (ORCID: <https://orcid.org/0000-0002-2815-0399>), R Consortium [fnd] (ROR: <https://ror.org/01z833950>)",
       "Maintainer": "Kirill Müller <kirill@cynkra.com>",
+      "Repository": "CRAN"
+    },
+    "ismev": {
+      "Package": "ismev",
+      "Version": "1.43",
+      "Source": "Repository",
+      "Date": "2025-08-12",
+      "Title": "An Introduction to Statistical Modeling of Extreme Values",
+      "Authors@R": "c(person(\"Eric\", \"Gilleland\", role = \"cre\",  email = \"eric.gilleland@colostate.edu\",  comment = c(ORCID=\"0000-0002-8058-7643\" ) ), person(\"Janet E.\", \"Heffernan\", role = \"aut\" ), person(\"Alec G.\", \"Stephenson\", role = \"ctb\" ) )",
+      "Author": "Eric Gilleland [cre] (ORCID: <https://orcid.org/0000-0002-8058-7643>), Janet E. Heffernan [aut], Alec G. Stephenson [ctb]",
+      "Maintainer": "Eric Gilleland <eric.gilleland@colostate.edu>",
+      "Depends": [
+        "R (>= 2.10.0)",
+        "mgcv"
+      ],
+      "Description": "Functions to support the computations carried out in `An Introduction to Statistical Modeling of Extreme Values' by Stuart Coles. The functions may be divided into the following  groups; maxima/minima, order statistics, peaks over thresholds and point processes.",
+      "License": "GPL (>= 2)",
+      "NeedsCompilation": "no",
       "Repository": "CRAN"
     },
     "isoband": {
