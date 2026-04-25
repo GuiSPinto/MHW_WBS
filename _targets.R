@@ -3,7 +3,8 @@ library(tarchetypes)
 
 tar_option_set(
   packages = c("tidyverse", "lubridate", "yaml", "here",
-               "changepoint", "strucchange", "boot", "jsonlite", "KFAS"),
+               "changepoint", "strucchange", "boot", "jsonlite", "KFAS",
+               "heatwaveR", "extRemes", "evd"),
   format = "rds"
 )
 
@@ -17,6 +18,10 @@ source("R/annual_means.R")
 source("R/02_fingerprinting.R")
 source("R/02_fingerprinting_seasonal.R")
 source("R/02_counterfactual.R")
+source("R/03_probabilistic.R")
+source("R/03_mhw_detection.R")
+source("R/03_mhw_attribution.R")
+source("R/05_eva.R")
 
 # --- Sources --------------------------------------------------------------
 # Authoritative source paths (identified during Task 7 audit).
@@ -471,6 +476,112 @@ list(
         min(per_series$total_attributable, na.rm = TRUE)
       updates[["counterfactual.attributable_mhw_days_post2010.range_max"]] <-
         max(per_series$total_attributable, na.rm = TRUE)
+      update_numbers(updates)
+    },
+    format = "file"
+  ),
+
+  # --- Probabilistic attribution -----------------------------------------
+  tar_target(series_data_list,
+             list(sd22_surface = sd22_surface, sd22_bottom = sd22_bottom,
+                  sd24_surface = sd24_surface, sd24_bottom = sd24_bottom)),
+  tar_target(
+    probabilistic_attribution,
+    run_probabilistic_all(series_data_list,
+                          ref_period = parameters$probabilistic$ref_period,
+                          current_period = parameters$probabilistic$current_period,
+                          threshold_pct = parameters$mhw$threshold_pct,
+                          n_boot = parameters$probabilistic$bootstrap_n)
+  ),
+  tar_target(
+    probabilistic_csv,
+    write_probabilistic(probabilistic_attribution,
+                        here::here("outputs", "tables", "probabilistic_attribution.csv")),
+    format = "file"
+  ),
+
+  # --- MHW detection (Hobday) --------------------------------------------
+  tar_target(
+    mhw_events_list,
+    purrr::map(series_data_list, function(df) {
+      detect_mhw_events(df,
+                        climatology_period = parameters$mhw$reference_period,
+                        threshold_pct = parameters$mhw$threshold_pct,
+                        min_duration_days = parameters$mhw$min_duration_days,
+                        climatology_window_days = parameters$mhw$climatology_window_days)
+    })
+  ),
+  tar_target(
+    mhw_events_csv,
+    write_mhw_events(mhw_events_list,
+                      here::here("outputs", "tables", "mhw_events.csv")),
+    format = "file"
+  ),
+
+  # --- MHW attribution pre/post-ToE --------------------------------------
+  tar_target(
+    mhw_attribution,
+    run_mhw_attribution_all(mhw_events_list, toe_primary)
+  ),
+  tar_target(
+    mhw_attribution_csv,
+    {
+      readr::write_csv(mhw_attribution, here::here("outputs", "tables", "mhw_pre_post_toe.csv"))
+      here::here("outputs", "tables", "mhw_pre_post_toe.csv")
+    },
+    format = "file"
+  ),
+
+  # --- EVA + record-shattering -------------------------------------------
+  tar_target(
+    eva_result,
+    run_eva_all(series_data_list,
+                baseline_period = parameters$baselines$primary,
+                return_periods = parameters$eva$return_periods,
+                rs_classification = parameters$eva$classification)
+  ),
+  tar_target(
+    eva_csvs,
+    write_eva_outputs(eva_result,
+                      list(return_levels = here::here("outputs", "tables", "eva_return_levels.csv"),
+                           nonstationary = here::here("outputs", "tables", "eva_nonstationary.csv"),
+                           classification = here::here("outputs", "tables", "record_shattering_classification.csv")))
+  ),
+
+  # --- Numbers manifest (Phase 4) ----------------------------------------
+  tar_target(
+    numbers_phase4,
+    {
+      updates <- list()
+      for (i in seq_len(nrow(probabilistic_attribution))) {
+        r <- probabilistic_attribution[i, ]
+        prefix <- sprintf("probabilistic.%s", r$series_id)
+        updates[[paste0(prefix, ".pr")]] <- r$pr
+        updates[[paste0(prefix, ".far")]] <- r$far
+        updates[[paste0(prefix, ".pr_ci_lower")]] <- r$pr_ci_lower
+        updates[[paste0(prefix, ".pr_ci_upper")]] <- r$pr_ci_upper
+        updates[[paste0(prefix, ".ks_p")]] <- r$ks_pvalue
+      }
+      updates[["probabilistic.pr.range_min"]] <- min(probabilistic_attribution$pr, na.rm = TRUE)
+      updates[["probabilistic.pr.range_max"]] <- max(probabilistic_attribution$pr, na.rm = TRUE)
+      updates[["probabilistic.far.range_min"]] <- min(probabilistic_attribution$far, na.rm = TRUE)
+      updates[["probabilistic.far.range_max"]] <- max(probabilistic_attribution$far, na.rm = TRUE)
+      for (i in seq_len(nrow(mhw_attribution))) {
+        r <- mhw_attribution[i, ]
+        prefix <- sprintf("mhw.%s", r$series_id)
+        updates[[paste0(prefix, ".risk_ratio")]] <- r$risk_ratio
+        updates[[paste0(prefix, ".far")]] <- r$far
+        updates[[paste0(prefix, ".duration_change_pct")]] <- r$duration_change_pct
+      }
+      n_shatter <- eva_result$classification |>
+        dplyr::filter(.data$is_shattering) |>
+        dplyr::group_by(.data$series_id, .data$season) |>
+        dplyr::summarise(n = dplyr::n(), .groups = "drop")
+      for (i in seq_len(nrow(n_shatter))) {
+        updates[[sprintf("eva.record_shattering.%s.%s.n",
+                          n_shatter$series_id[i], tolower(n_shatter$season[i]))]] <- n_shatter$n[i]
+      }
+      updates[["eva.record_shattering.total"]] <- sum(eva_result$classification$is_shattering)
       update_numbers(updates)
     },
     format = "file"
