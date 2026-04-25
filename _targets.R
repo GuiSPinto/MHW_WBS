@@ -4,7 +4,7 @@ library(tarchetypes)
 tar_option_set(
   packages = c("tidyverse", "lubridate", "yaml", "here",
                "changepoint", "strucchange", "boot", "jsonlite", "KFAS",
-               "heatwaveR", "extRemes", "evd"),
+               "heatwaveR", "extRemes", "evd", "mgcv"),
   format = "rds"
 )
 
@@ -22,6 +22,7 @@ source("R/03_probabilistic.R")
 source("R/03_mhw_detection.R")
 source("R/03_mhw_attribution.R")
 source("R/05_eva.R")
+source("R/04_event_attribution.R")
 
 # --- Sources --------------------------------------------------------------
 # Authoritative source paths (identified during Task 7 audit).
@@ -624,6 +625,80 @@ list(
     },
     format = "file"
   ),
+
+  # --- Event Attribution -------------------------------------------------
+  tar_target(
+    event_attribution,
+    run_event_attribution_all(
+      mhw_events_list,
+      gam_k = parameters$event_attribution$gam_k,
+      gam_method = parameters$event_attribution$gam_method,
+      e2_threshold_main = parameters$event_attribution$e2_threshold_main,
+      e2_threshold_grid = parameters$event_attribution$e2_threshold_grid,
+      n_boot = parameters$event_attribution$bootstrap_n,
+      factual_period = parameters$event_attribution$factual_period,
+      early_period = parameters$event_attribution$early_period
+    )
+  ),
+  tar_target(
+    event_attribution_main_csv,
+    {
+      readr::write_csv(event_attribution$main,
+                        here::here("outputs", "tables", "event_attribution_main.csv"))
+      here::here("outputs", "tables", "event_attribution_main.csv")
+    },
+    format = "file"
+  ),
+  tar_target(
+    event_attribution_grid_csv,
+    {
+      readr::write_csv(event_attribution$grid,
+                        here::here("outputs", "tables", "event_attribution_grid.csv"))
+      here::here("outputs", "tables", "event_attribution_grid.csv")
+    },
+    format = "file"
+  ),
+  tar_target(
+    event_attribution_deforced_csv,
+    {
+      readr::write_csv(event_attribution$deforced,
+                        here::here("outputs", "tables", "event_attribution_deforced.csv"))
+      here::here("outputs", "tables", "event_attribution_deforced.csv")
+    },
+    format = "file"
+  ),
+
+  # --- Numbers manifest (Phase 5) ----------------------------------------
+  tar_target(
+    numbers_phase5,
+    {
+      updates <- list()
+      for (i in seq_len(nrow(event_attribution$main))) {
+        r <- event_attribution$main[i, ]
+        prefix <- sprintf("event_attribution.%s.e2_%d", r$series_id, r$threshold)
+        updates[[paste0(prefix, ".pr")]] <- r$pr
+        updates[[paste0(prefix, ".far")]] <- r$far
+        updates[[paste0(prefix, ".pr_ci_lower")]] <- r$pr_ci_lower
+        updates[[paste0(prefix, ".pr_ci_upper")]] <- r$pr_ci_upper
+      }
+      hl <- event_attribution$main |>
+        dplyr::filter(.data$series_id == "sd22_bottom",
+                      .data$threshold == 150)
+      if (nrow(hl) > 0L) {
+        updates[["event_attribution.headline.pr"]] <- hl$pr
+        updates[["event_attribution.headline.far"]] <- hl$far
+      }
+      update_numbers(updates)
+    },
+    format = "file"
+  ),
+
+  # --- Event attribution report ------------------------------------------
+  tar_target(event_attribution_report, {
+    source(here::here("R", "render_event_attribution_report.R"))
+    render_event_attribution_report(event_attribution,
+                                     here::here("outputs", "reports", "event_attribution_report.md"))
+  }, format = "file"),
 
   # --- Phase 4 reports ---------------------------------------------------
   tar_target(probabilistic_report, {
