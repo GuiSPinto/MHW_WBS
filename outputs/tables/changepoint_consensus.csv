@@ -1,0 +1,17 @@
+series_id,season,consensus_cp_years
+sd22_bottom,DJF,"1985,2017"
+sd22_surface,DJF,1987
+sd24_bottom,DJF,1987
+sd24_surface,DJF,2013
+sd22_bottom,JJA,"1989,2016"
+sd22_surface,JJA,
+sd24_bottom,JJA,
+sd24_surface,JJA,1998
+sd22_bottom,MAM,1996
+sd22_surface,MAM,1987
+sd24_bottom,MAM,1987
+sd24_surface,MAM,1987
+sd22_bottom,SON,2014
+sd22_surface,SON,2012
+sd24_bottom,SON,
+sd24_surface,SON,2012

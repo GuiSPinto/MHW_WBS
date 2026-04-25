@@ -12,13 +12,25 @@ lowess_signal <- function(years, values, f) {
 }
 
 #' Compute baseline mean and SD over a window.
-baseline_stats <- function(years, values, baseline_start, baseline_end) {
+#' Per spec §4.2 (Hawkins & Sutton 2012): baseline_mean is mean of LOWESS signal
+#' during baseline window; baseline_sd is SD of residuals (values - signal) during
+#' baseline window. Variability of forced signal is excluded from the noise estimate.
+baseline_stats <- function(years, values, baseline_start, baseline_end, signal = NULL) {
   in_base <- years >= baseline_start & years <= baseline_end
-  vals <- values[in_base]
+  if (is.null(signal)) {
+    # Backward-compatible: if no signal supplied, use values directly.
+    # Used by tests; production callers should pass `signal`.
+    return(list(
+      mean = mean(values[in_base], na.rm = TRUE),
+      sd = stats::sd(values[in_base], na.rm = TRUE),
+      n = sum(!is.na(values[in_base]))
+    ))
+  }
+  residuals <- values - signal
   list(
-    mean = mean(vals, na.rm = TRUE),
-    sd = stats::sd(vals, na.rm = TRUE),
-    n = sum(!is.na(vals))
+    mean = mean(signal[in_base], na.rm = TRUE),
+    sd = stats::sd(residuals[in_base], na.rm = TRUE),
+    n = sum(!is.na(residuals[in_base]))
   )
 }
 
@@ -59,8 +71,8 @@ block_bootstrap_toe <- function(years, values, signal,
     boot_res <- boot_res[seq_len(n)]
     boot_values <- signal + boot_res
 
-    bs <- baseline_stats(years, boot_values, baseline_start, baseline_end)
     boot_signal <- lowess_signal(years, boot_values, f = 0.15)$signal
+    bs <- baseline_stats(years, boot_values, baseline_start, baseline_end, boot_signal)
 
     toe_samples[b] <- detect_toe(years, boot_signal, bs$mean, bs$sd,
                                   sigma, min_persistence) %||% NA_integer_
@@ -73,8 +85,8 @@ run_toe_one <- function(seasonal_subset, baseline_window, params, snr_window = c
   years <- seasonal_subset$season_year
   values <- seasonal_subset$mean_temp_c
 
-  bs <- baseline_stats(years, values, baseline_window[1], baseline_window[2])
   sig <- lowess_signal(years, values, f = params$lowess_f)
+  bs <- baseline_stats(years, values, baseline_window[1], baseline_window[2], sig$signal)
   toe <- detect_toe(years, sig$signal, bs$mean, bs$sd,
                     params$threshold_sigma, params$min_persistence_years)
 
