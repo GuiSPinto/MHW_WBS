@@ -16,13 +16,14 @@ attached base packages:
 [1] stats     graphics  grDevices datasets  utils     methods   base     
 
 other attached packages:
- [1] evd_2.3-7.1        mgcv_1.9-4         nlme_3.1-168       extRemes_2.2-1    
- [5] distillery_1.2-2   Lmoments_1.3-2     heatwaveR_0.5.5    KFAS_1.6.0        
- [9] jsonlite_2.0.0     boot_1.3-32        strucchange_1.5-4  sandwich_3.1-1    
-[13] changepoint_2.3    zoo_1.8-15         yaml_2.3.12        here_1.0.2        
-[17] lubridate_1.9.5    forcats_1.0.1      stringr_1.6.0      dplyr_1.2.1       
-[21] purrr_1.2.2        readr_2.2.0        tidyr_1.3.2        tibble_3.3.1      
-[25] ggplot2_4.0.3      tidyverse_2.0.0    tarchetypes_0.14.1 targets_1.12.0    
+ [1] evd_2.3-7.1        patchwork_1.3.2    mgcv_1.9-4         nlme_3.1-168      
+ [5] extRemes_2.2-1     distillery_1.2-2   Lmoments_1.3-2     heatwaveR_0.5.5   
+ [9] KFAS_1.6.0         jsonlite_2.0.0     boot_1.3-32        strucchange_1.5-4 
+[13] sandwich_3.1-1     changepoint_2.3    zoo_1.8-15         yaml_2.3.12       
+[17] here_1.0.2         lubridate_1.9.5    forcats_1.0.1      stringr_1.6.0     
+[21] dplyr_1.2.1        purrr_1.2.2        readr_2.2.0        tidyr_1.3.2       
+[25] tibble_3.3.1       ggplot2_4.0.3      tidyverse_2.0.0    tarchetypes_0.14.1
+[29] targets_1.12.0    
 
 loaded via a namespace (and not attached):
  [1] gtable_0.3.6        xfun_0.57           processx_3.9.0     

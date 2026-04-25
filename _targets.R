@@ -4,7 +4,7 @@ library(tarchetypes)
 tar_option_set(
   packages = c("tidyverse", "lubridate", "yaml", "here",
                "changepoint", "strucchange", "boot", "jsonlite", "KFAS",
-               "heatwaveR", "extRemes", "evd", "mgcv"),
+               "heatwaveR", "extRemes", "evd", "mgcv", "patchwork"),
   format = "rds"
 )
 
@@ -23,6 +23,12 @@ source("R/03_mhw_detection.R")
 source("R/03_mhw_attribution.R")
 source("R/05_eva.R")
 source("R/04_event_attribution.R")
+source("R/figures_theme.R")
+source("R/fig_01_toe.R")
+source("R/fig_02_fingerprinting.R")
+source("R/fig_03_mhw_risk.R")
+source("R/fig_04_event_attribution.R")
+source("R/fig_05_record_shattering.R")
 
 # --- Sources --------------------------------------------------------------
 # Authoritative source paths (identified during Task 7 audit).
@@ -716,6 +722,13 @@ list(
     render_eva_report(eva_result,
                        here::here("outputs", "reports", "eva_report.md"))
   }, format = "file"),
+
+  # --- Publication figures -----------------------------------------------
+  tar_target(figure_01, build_fig_01()),
+  tar_target(figure_02, build_fig_02()),
+  tar_target(figure_03, build_fig_03()),
+  tar_target(figure_04, build_fig_04()),
+  tar_target(figure_05, build_fig_05()),
 
   # --- Session info (regenerated every run) ------------------------------
   tar_target(
