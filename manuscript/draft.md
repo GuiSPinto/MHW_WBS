@@ -41,23 +41,110 @@ We present a five-layer cascade applied to four temperature time series (SD22 su
 
 Time-of-emergence analysis following Hawkins and Sutton⁷ (LOWESS smoother, *f* = 0.15; 2σ baseline-noise threshold; 5-year persistence; 1950–1985 primary baseline) detects permanent emergence of the forced warming signal in 14 of 16 series–season combinations, with the central ToE estimates spanning 2005–2019 (Fig 1a). The earliest emergence occurs in SD22 bottom JJA at 2005 (90% CI [2001, 2018]) and in SD22 surface MAM at 2005 ([1991, 2019]); the latest is SD24 bottom SON at 2019 ([2016, 2020]). Two combinations remain non-emerged under our 2σ persistence rule (SD22 surface JJA, SD22 bottom MAM), both of which sit just below threshold (SNR = 1.47 and 1.92). Recent-window (2015–2024) signal-to-noise ratios range from 1.47 to 5.02, with the strongest emergence in SD22 bottom SON (SNR = 5.02). Sensitivity analysis across three baselines (1950–1985 primary, 1950–1980 conservative, 1961–1990 WMO standard) confirms the timing is robust to baseline choice (Fig 1d). PELT and Bai-Perron changepoint detection on seasonal means converge on consensus changepoints clustered around 1985–1989 across multiple series–season combinations, supporting the choice of the 1950–1985 primary baseline as ending before the 1988 Great Baltic Regime Shift⁸.
 
+![Figure 1. Time of Emergence across the Western Baltic Sea (1950–2024). a, ToE-year heatmap; b, LOWESS signal + 2σ envelope (SD22 bottom JJA); c, SNR per series-season; d, baseline-sensitivity comparison.](../outputs/figures/main/fig_01_toe.png)
+
+**Table 1.** Time of Emergence per series and season under the 1950–1985 primary baseline (year, 90% bootstrap CI, signal-to-noise ratio).
+
+| series_id | season | toe_year | ci_lower | ci_upper | snr |
+|---|---|---|---|---|---|
+| sd22_surface | DJF | 2015 | 2003 | 2019 | 2.99 |
+| sd22_surface | JJA | — | — | — | 1.47 |
+| sd22_surface | MAM | 2005 | 1991 | 2019 | 2.88 |
+| sd22_surface | SON | 2015 | 2009 | 2018 | 2.91 |
+| sd22_bottom | DJF | 2006 | 1998 | 2015 | 3.54 |
+| sd22_bottom | JJA | 2005 | 2001 | 2018 | 3.20 |
+| sd22_bottom | MAM | — | 2002 | 2017 | 1.92 |
+| sd22_bottom | SON | 2016 | 2014 | 2017 | 5.02 |
+| sd24_surface | DJF | 2015 | 2008 | 2018 | 2.82 |
+| sd24_surface | JJA | 2018 | 2015 | 2020 | 2.14 |
+| sd24_surface | MAM | 2005 | 1990 | 2019 | 3.26 |
+| sd24_surface | SON | 2017 | 2013 | 2020 | 2.31 |
+| sd24_bottom | DJF | 2014 | 2002 | 2016 | 3.08 |
+| sd24_bottom | JJA | 2018 | 2016 | 2020 | 2.02 |
+| sd24_bottom | MAM | 2014 | 1989 | 2018 | 3.28 |
+| sd24_bottom | SON | 2019 | 2016 | 2020 | 1.82 |
+
 ### 2.2 Anthropogenic warming and the AMO/NAO modulate the signal
 
 We decompose the forced signal using a state-space dynamic linear model (DLM, KFAS implementation⁹) with a random-walk latent level plus a regression coefficient γ on each external driver, fitted separately per (series × season × driver) with an optimal lag selected from the lag grid. The DLM separates confounded slow trends — absorbed into the latent level — from driver-specific concurrent variability, providing a more conservative attribution than a direct regression. Total Least Squares regression and proxy optimal fingerprinting are reported as complementary sensitivities (Extended Data; see Fingerprinting Report). For NAO, the DLM detects significant scaling factors (γ > 0; 90% CI excludes zero) in multiple seasons across all four series, with γ ranging -0.206–0.779 (5 of 16 series–season combinations detected). AMO γ ranges -0.399–1.06 (2/16). GMST is largely absorbed into the random-walk level — by construction in the DLM — and γ ranges 0.586–2.45 (16/16 detected), consistent with GMST acting as the dominant background trend rather than a year-to-year modulator.
 
 A counterfactual reconstruction removes the GMST and AMO contributions from each daily series using the median seasonal-DLM γ values (Fig 2c–d; sensitivity using GMST only in Extended Data). The reconstruction shows clearly elevated MHW frequency in the observed relative to the counterfactual climate from the late 1990s onward, with attributable MHW days per year reaching 552–723 cumulative days per series in the post-2010 period.
 
+![Figure 2. Detection–attribution via state-space DLM and counterfactual reconstruction. a, Median DLM γ per series×driver; b, per-(series×season×driver) γ heatmap; c, annual attributable MHW days/yr per series; d, observed vs counterfactual MHW days/yr (mean across series).](../outputs/figures/main/fig_02_fingerprinting.png)
+
+**Table 2.** Seasonal DLM γ summary per (series × driver): median across the four seasons with min–max range and number of seasons detected (90% CI excludes zero).
+
+| series_id | driver | gamma_median_seasons | gamma_min_seasons | gamma_max_seasons | n_detected_seasons |
+|---|---|---|---|---|---|
+| sd22_bottom | AMO | 0.309 | 0.004 | 0.634 | 0 |
+| sd22_bottom | GMST | 0.853 | 0.586 | 1.040 | 4 |
+| sd22_bottom | NAO | 0.007 | -0.106 | 0.120 | 0 |
+| sd22_surface | AMO | 0.469 | -0.268 | 0.681 | 0 |
+| sd22_surface | GMST | 1.632 | 1.320 | 2.138 | 4 |
+| sd22_surface | NAO | 0.420 | -0.115 | 0.779 | 3 |
+| sd24_bottom | AMO | 0.633 | -0.399 | 1.060 | 1 |
+| sd24_bottom | GMST | 1.310 | 0.878 | 2.446 | 4 |
+| sd24_bottom | NAO | 0.162 | 0.129 | 0.199 | 1 |
+| sd24_surface | AMO | 0.763 | 0.362 | 0.881 | 1 |
+| sd24_surface | GMST | 1.720 | 1.285 | 2.198 | 4 |
+| sd24_surface | NAO | 0.082 | -0.206 | 0.550 | 1 |
+
 ### 2.3 MHW risk has shifted dramatically since emergence
 
 Probabilistic attribution following Stott *et al.*¹⁰ (1950–1970 reference, 2010–2024 current period, 90th percentile of reference) yields probability ratios of 1.69–2.20 and Fraction of Attributable Risk values of 0.408–0.546 across the four series (Fig 3a). Kolmogorov–Smirnov tests reject distributional equivalence between reference and current periods at p < 10⁻⁷⁰ for every series, indicating that the shift is statistically robust. Comparing MHW events detected via the Hobday *et al.*¹¹ hierarchical definition before and after each series-specific median ToE year, the post-emergence rate of MHW events per year is consistently elevated (risk ratios 1.89–2.21 across series), with FAR 0.277–0.547. The most striking changes are in event duration: mean MHW duration has increased by 74.87–208.8% across series, with bottom waters showing the largest relative changes (Fig 3c). Generalised extreme value analysis on annual maximum seasonal anomalies confirms that the upper tail of the temperature distribution has lengthened: 1000-year return levels for seasonal anomalies range across series and seasons, with both surface and bottom layers showing post-emergence values that match or exceed the GEV 1000-year return level under stationary assumptions (Fig 3d).
+
+![Figure 3. Probabilistic and event-rate attribution of MHW risk shift. a, PR per series with 90% bootstrap CI; b, pre/post-ToE MHW event rate per series; c, MHW duration distribution pre vs post-ToE (violins, log y-axis); d, GEV return-level curves per (series × season).](../outputs/figures/main/fig_03_mhw_risk.png)
+
+**Table 3.** MHW pre/post-ToE attribution per series: median ToE year, event counts, risk ratio, FAR, and mean-duration change.
+
+| series_id | toe_year | n_events_pre | n_events_post | risk_ratio | far | mean_duration_pre | mean_duration_post | duration_change_pct |
+|---|---|---|---|---|---|---|---|---|
+| sd22_surface | 2015 | 196 | 56 | 1.89 | 0.47 | 20.13 | 35.20 | 74.87 |
+| sd22_bottom | 2006 | 131 | 63 | 1.44 | 0.31 | 20.50 | 63.29 | 208.77 |
+| sd24_surface | 2016 | 162 | 48 | 2.21 | 0.55 | 26.33 | 45.54 | 72.98 |
+| sd24_bottom | 2016 | 113 | 21 | 1.38 | 0.28 | 38.65 | 111.38 | 188.14 |
 
 ### 2.4 Severe cumulative MHW events are anthropogenically forced
 
 We applied the conditional event attribution framework of Shepherd¹² and Philip *et al.*¹³ to annual cumulative MHW intensity (E2, °C-days). A generalised additive model with smooth s(year, *k* = 8) and REML fits the secular trend in E2; de-forced residuals plus the 1982–2000 mean form the counterfactual time series. For SD22 bottom water — the headline series of ecological concern because deep-water MHWs interact with the Baltic's bottom-oxygen problem — the probability ratio for E2 ≥ 150 °C-days in the 2014–2024 factual period is PR = 4.20 (95% bootstrap CI [1.91, 23]), with FAR = 0.762 ([0.476, 0.957]; Fig 4d). Threshold-sensitivity analysis across E2 = 60–200 °C-days confirms that the attribution signal is robust to the choice of intensity threshold (Fig 4b–c).
 
+![Figure 4. Event attribution via GAM de-forcing for severe cumulative-intensity events. a, SD22 bottom annual cumulative MHW intensity, GAM trend, and de-forced counterfactual; b, PR(threshold) per series with 95% bootstrap CI; c, FAR(threshold); d, headline lollipop at E2 = 150 °C-days.](../outputs/figures/main/fig_04_event_attribution.png)
+
+**Table 4.** Event attribution at E2 = 150 °C-days per series: factual exceedance count, counterfactual count, PR, FAR (with 95% bootstrap CIs).
+
+| series_id | n | x_factual | x_counterfactual | pr | pr_ci_lower | pr_ci_upper | far | far_ci_lower | far_ci_upper |
+|---|---|---|---|---|---|---|---|---|---|
+| sd22_surface | 11 | 11 | 6 | 1.77 | 1.21 | 3.29 | 0.43 | 0.17 | 0.70 |
+| sd22_bottom | 11 | 10 | 2 | 4.20 | 1.91 | 23.00 | 0.76 | 0.48 | 0.96 |
+| sd24_surface | 11 | 11 | 6 | 1.77 | 1.21 | 3.29 | 0.43 | 0.17 | 0.70 |
+| sd24_bottom | 11 | 10 | 6 | 1.62 | 1.11 | 3.00 | 0.38 | 0.10 | 0.67 |
+
 ### 2.5 Record-shattering extremes under non-stationary EVA
 
 We classify each season-year against return levels derived from a non-stationary GEV with linearly time-varying location parameter μ(t) = μ₀ + μ₁·t, following Fischer *et al.*¹⁴ Under this non-stationary classification, recent annual maxima are evaluated against an elevated reference, providing a methodologically conservative estimate of "record-shattering" events (those exceeding the 1000-year return level under the time-varying GEV). Across all four series and four seasons, 1 record-shattering event(s) are identified under the non-stationary classification (Fig 5a). The non-stationary GEV provides significantly improved fit over the stationary baseline for several series–season combinations (positive μ₁ slope; Fig 5b), confirming that the extreme-value distribution itself is shifting, not merely the central tendency. Under the alternative stationary classification (Extended Data) the record-shattering count is substantially higher, but is methodologically inconsistent with the rest of the cascade, which rejects stationarity at multiple levels.
+
+![Figure 5. Record-shattering extremes under non-stationary GEV. a, Classification tile plot (series × season × year); b, non-stationary GEV location-parameter slope μ₁ per (series × season); c, SD22 bottom JJA annual maximum anomaly with time-varying 1000-year return level (red dashed); d, per-(series × season) record-shattering count.](../outputs/figures/main/fig_05_record_shattering.png)
+
+**Table 5.** Non-stationary GEV fit per (series × season): location-parameter slope μ₁, likelihood-ratio p-value vs stationary, AIC for both models.
+
+| series_id | season | mu_slope | p_lrt | aic_stationary | aic_ns |
+|---|---|---|---|---|---|
+| sd22_surface | DJF | 0.034 | 0.000 | -230.351 | -189.750 |
+| sd22_bottom | DJF | 0.020 | 0.000 | -145.642 | -105.239 |
+| sd24_surface | DJF | 0.029 | 0.000 | -205.698 | -167.634 |
+| sd24_bottom | DJF | 0.026 | 0.000 | -183.893 | -139.631 |
+| sd22_surface | MAM | 0.043 | 0.000 | -255.675 | -210.559 |
+| sd22_bottom | MAM | 0.015 | 0.000 | -131.768 | -103.259 |
+| sd24_surface | MAM | 0.041 | 0.000 | -263.136 | -220.473 |
+| sd24_bottom | MAM | 0.026 | 0.000 | -194.948 | -158.656 |
+| sd22_surface | JJA | 0.018 | 0.004 | -242.432 | -232.325 |
+| sd22_bottom | JJA | 0.017 | 0.000 | -123.577 | -91.610 |
+| sd24_surface | JJA | 0.025 | 0.000 | -244.960 | -228.554 |
+| sd24_bottom | JJA | 0.015 | 0.000 | -182.279 | -165.977 |
+| sd22_surface | SON | 0.026 | 0.000 | -207.589 | -179.386 |
+| sd22_bottom | SON | 0.017 | 0.000 | -138.271 | -109.631 |
+| sd24_surface | SON | 0.020 | 0.000 | -207.253 | -189.224 |
+| sd24_bottom | SON | 0.015 | 0.000 | -163.327 | -145.699 |
 
 ---
 
