@@ -49,14 +49,24 @@ check_submission_ready <- function() {
 
   if (file.exists(here::here("submission", "main_text.md"))) {
     lines <- readLines(here::here("submission", "main_text.md"), warn = FALSE)
-    start_idx <- grep("^## 1\\.", lines)[1]
-    end_idx   <- grep("^## Methods", lines)[1] - 1
-    if (!is.na(start_idx) && !is.na(end_idx)) {
-      main_text <- paste(lines[start_idx:end_idx], collapse = " ")
-      n_words <- length(strsplit(main_text, "\\s+")[[1]])
+    # Main text in NCC format: from start of body (after second `---` divider)
+    # up to "## Online content" or "## Methods", excluding figure captions and Table 1
+    div_idx <- which(grepl("^---\\s*$", lines))
+    online_idx <- grep("^## Online content", lines)
+    methods_idx <- grep("^## Methods", lines)
+    start_idx <- if (length(div_idx) >= 2) div_idx[2] + 1 else 1
+    end_idx <- min(c(online_idx, methods_idx, length(lines)), na.rm = TRUE) - 1
+    if (start_idx < end_idx) {
+      body <- lines[start_idx:end_idx]
+      # Remove image markdown ![..](..) — captions count separately in NCC limits
+      body_text <- paste(body, collapse = " ")
+      body_text <- gsub("!\\[[^]]*\\]\\([^)]*\\)", "", body_text)
+      # Remove markdown table rows
+      body_text <- gsub("\\|[^\\n]*\\|", "", body_text)
+      n_words <- length(strsplit(trimws(body_text), "\\s+")[[1]])
       checks[["word_count"]] <- list(
-        pass = n_words <= 3500,
-        msg = sprintf("main text %d words (NCC limit ≤3000; soft pass at ≤3500)", n_words))
+        pass = n_words <= 3000,
+        msg = sprintf("main text %d words (NCC limit ≤3000)", n_words))
     } else {
       checks[["word_count"]] <- list(pass = FALSE, msg = "could not delimit main text")
     }
