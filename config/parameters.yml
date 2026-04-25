@@ -1,0 +1,57 @@
+baselines:
+  primary: [1950, 1985]
+  conservative: [1950, 1980]
+  wmo: [1961, 1990]
+
+toe:
+  lowess_f: 0.15
+  threshold_sigma: 2.0
+  min_persistence_years: 5
+  bootstrap_n: 1000
+  bootstrap_block_years: 5
+
+fingerprinting:
+  of:
+    spline_method: "gcv"
+    bootstrap_n: 1000
+  tls:
+    nao_lag_search: [0, 2]
+    amo_lag_search: [0, 5]
+  dlm:
+    package: "KFAS"
+    seed: 20260424
+
+mhw:
+  definition: "hobday2016"
+  threshold_pct: 90
+  min_duration_days: 5
+  climatology_window_days: 11
+  reference_period: [1950, 1980]
+
+probabilistic:
+  ref_period: [1950, 1970]
+  current_period: [2010, 2024]
+  bootstrap_n: 10000
+
+event_attribution:
+  gam_k: 8
+  gam_method: "REML"
+  e2_threshold_main: 150
+  e2_threshold_grid: [60, 200, 10]
+  bootstrap_n: 5000
+  factual_period: [2014, 2024]
+  early_period: [1982, 2000]
+
+eva:
+  return_periods: [10, 50, 100, 500, 1000, 2000]
+  pot_threshold_pct_search: [95, 93, 90]
+  pot_min_exceedances: 25
+  pot_decluster_run_length: 3
+  bootstrap_n: 1000
+  classification: "non_stationary"
+
+counterfactual:
+  primary_drivers: ["GMST", "AMO"]
+  sensitivity_drivers: ["GMST"]
+
+random_seed_global: 20260424

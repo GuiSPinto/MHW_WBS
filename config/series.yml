@@ -1,0 +1,30 @@
+series:
+  - id: sd22_surface
+    subdivision: 22
+    depth: surface
+    region_label: "ICES SD22 Belt Sea — surface"
+    canonical_path: "data/raw/temperature/sd22_surface.csv"
+  - id: sd22_bottom
+    subdivision: 22
+    depth: bottom
+    region_label: "ICES SD22 Belt Sea — bottom"
+    canonical_path: "data/raw/temperature/sd22_bottom.csv"
+  - id: sd24_surface
+    subdivision: 24
+    depth: surface
+    region_label: "ICES SD24 Arkona Basin — surface"
+    canonical_path: "data/raw/temperature/sd24_surface.csv"
+  - id: sd24_bottom
+    subdivision: 24
+    depth: bottom
+    region_label: "ICES SD24 Arkona Basin — bottom"
+    canonical_path: "data/raw/temperature/sd24_bottom.csv"
+
+date_range:
+  start: "1950-01-01"
+  end: "2024-12-31"
+
+qc:
+  temp_min_c: -2.0
+  temp_max_c: 30.0
+  max_consecutive_missing_days: 30
