@@ -1,6 +1,6 @@
 # Extreme Value Analysis Report
 
-**Generated:** 2026-04-25 10:45:36 CEST
+**Generated:** 2026-04-26 10:38:01 CEST
 
 ## 1. Return levels (stationary GEV, °C anomaly)
 
@@ -48,22 +48,22 @@
 
 | Series | Season | N record-shattering | N record-breaking |
 |---|---|---|---|
-| sd22_bottom | DJF | 0 | 6 |
-| sd22_surface | DJF | 0 | 7 |
-| sd24_bottom | DJF | 0 | 8 |
-| sd24_surface | DJF | 0 | 8 |
+| sd22_bottom | DJF | 9 | 6 |
+| sd22_surface | DJF | 7 | 7 |
+| sd24_bottom | DJF | 2 | 8 |
+| sd24_surface | DJF | 3 | 8 |
 | sd22_bottom | JJA | 0 | 10 |
 | sd22_surface | JJA | 0 | 4 |
 | sd24_bottom | JJA | 0 | 5 |
-| sd24_surface | JJA | 0 | 7 |
+| sd24_surface | JJA | 5 | 7 |
 | sd22_bottom | MAM | 0 | 8 |
-| sd22_surface | MAM | 0 | 6 |
-| sd24_bottom | MAM | 0 | 10 |
-| sd24_surface | MAM | 0 | 5 |
-| sd22_bottom | SON | 0 | 10 |
+| sd22_surface | MAM | 13 | 6 |
+| sd24_bottom | MAM | 1 | 10 |
+| sd24_surface | MAM | 13 | 5 |
+| sd22_bottom | SON | 6 | 10 |
 | sd22_surface | SON | 0 | 4 |
-| sd24_bottom | SON | 1 | 3 |
-| sd24_surface | SON | 0 | 5 |
+| sd24_bottom | SON | 0 | 3 |
+| sd24_surface | SON | 1 | 5 |
 
 **Note:** Non-stationary classification raises the 1000-yr return level over
 time, so post-trend extremes are evaluated against an elevated threshold.

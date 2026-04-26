@@ -48,7 +48,7 @@ eva:
   pot_min_exceedances: 25
   pot_decluster_run_length: 3
   bootstrap_n: 1000
-  classification: "non_stationary"
+  classification: "stationary"   # headline; non-stationary is written as a sensitivity table
 
 counterfactual:
   primary_drivers: ["GMST", "AMO"]

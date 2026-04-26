@@ -42,6 +42,8 @@ build_fig_05 <- function() {
 
   rep <- cls |> dplyr::filter(series_id == "sd22_bottom", season == "JJA") |>
     dplyr::arrange(season_year)
+  rs_mode <- if (length(unique(cls$gev_mode))) unique(cls$gev_mode)[1] else "stationary"
+  rs_label <- if (rs_mode == "stationary") "stationary" else "non-stationary"
   pc <- ggplot(rep, aes(x = season_year, y = annual_max_anom)) +
     geom_line(colour = "grey60", linewidth = 0.4) +
     geom_point(aes(colour = classification), size = 1.4) +
@@ -52,7 +54,7 @@ build_fig_05 <- function() {
       name = NULL
     ) +
     labs(tag = "c", x = NULL, y = "Annual max anom. (degC)",
-         subtitle = "SD22 bottom JJA, non-stat 1000-yr threshold dashed") +
+         subtitle = sprintf("SD22 bottom JJA, %s 1000-yr threshold dashed", rs_label)) +
     ncc_theme()
 
   pd <- cls |>

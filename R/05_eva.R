@@ -80,12 +80,27 @@ seasonal_anomaly_max <- function(df, season, baseline_period) {
 }
 
 #' Classify each season-year as Normal / Record-breaking / Record-shattering.
-classify_record_shattering <- function(maxima_df, gev_classification = "non_stationary",
-                                        rs_return_period = 1000) {
+#'
+#' Under `gev_classification = "stationary"` the GEV is fitted on the
+#' `baseline_period` only (pre-warming reference, following Fischer et al. 2021),
+#' and ALL years are compared to those fixed thresholds. Under `"non_stationary"`
+#' the GEV is fitted on the full series with a linearly time-varying location
+#' parameter, and each year is compared to the year-specific 1000-yr return level.
+classify_record_shattering <- function(maxima_df, gev_classification = "stationary",
+                                        rs_return_period = 1000,
+                                        baseline_period = NULL) {
   if (nrow(maxima_df) < 15L) return(tibble::tibble())
   maxima_df <- maxima_df |> dplyr::arrange(.data$season_year)
 
-  fit_s <- extRemes::fevd(maxima_df$annual_max_anom, type = "GEV")
+  if (gev_classification == "stationary" && !is.null(baseline_period)) {
+    in_baseline <- maxima_df$season_year >= baseline_period[1] &
+                   maxima_df$season_year <= baseline_period[2]
+    fit_vals <- maxima_df$annual_max_anom[in_baseline]
+    if (length(fit_vals) < 15L) fit_vals <- maxima_df$annual_max_anom
+  } else {
+    fit_vals <- maxima_df$annual_max_anom
+  }
+  fit_s <- extRemes::fevd(fit_vals, type = "GEV")
   rl_10   <- as.numeric(extRemes::return.level(fit_s, return.period = 10))
   rl_1000 <- as.numeric(extRemes::return.level(fit_s, return.period = rs_return_period))
 
@@ -135,14 +150,22 @@ classify_record_shattering <- function(maxima_df, gev_classification = "non_stat
 }
 
 #' Run EVA + classification for every (series × season).
+#'
+#' Computes the record-shattering classification under BOTH the stationary
+#' and non-stationary GEV. The `rs_classification` argument selects the
+#' headline classification reported in the manuscript; the alternative is
+#' written as a sensitivity table.
 run_eva_all <- function(series_data, baseline_period,
                         return_periods = c(10, 50, 100, 500, 1000),
-                        rs_classification = "non_stationary") {
+                        rs_classification = "stationary") {
+  alt_classification <- if (rs_classification == "stationary") "non_stationary" else "stationary"
+
   combos <- expand.grid(series_id = names(series_data),
                         season = c("DJF", "MAM", "JJA", "SON"),
                         stringsAsFactors = FALSE)
   out_rl <- list()
   out_class <- list()
+  out_class_alt <- list()
   out_ns <- list()
   for (i in seq_len(nrow(combos))) {
     sid <- combos$series_id[i]; ssn <- combos$season[i]
@@ -163,16 +186,29 @@ run_eva_all <- function(series_data, baseline_period,
       p_lrt = ns$p_lrt
     )
 
-    cl <- classify_record_shattering(maxima, gev_classification = rs_classification)
+    cl <- classify_record_shattering(maxima,
+                                     gev_classification = rs_classification,
+                                     baseline_period = baseline_period)
     if (nrow(cl) > 0L) {
       cl$series_id <- sid; cl$season <- ssn
+      cl$gev_mode <- rs_classification
       out_class[[length(out_class) + 1L]] <- cl
+    }
+
+    cl_alt <- classify_record_shattering(maxima,
+                                          gev_classification = alt_classification,
+                                          baseline_period = baseline_period)
+    if (nrow(cl_alt) > 0L) {
+      cl_alt$series_id <- sid; cl_alt$season <- ssn
+      cl_alt$gev_mode <- alt_classification
+      out_class_alt[[length(out_class_alt) + 1L]] <- cl_alt
     }
   }
   list(
     return_levels = dplyr::bind_rows(out_rl),
     nonstationary = dplyr::bind_rows(out_ns),
-    classification = dplyr::bind_rows(out_class)
+    classification = dplyr::bind_rows(out_class),
+    classification_alt = dplyr::bind_rows(out_class_alt)
   )
 }
 
@@ -181,5 +217,8 @@ write_eva_outputs <- function(eva_result, paths) {
   readr::write_csv(eva_result$return_levels, paths$return_levels)
   readr::write_csv(eva_result$nonstationary, paths$nonstationary)
   readr::write_csv(eva_result$classification, paths$classification)
+  if (!is.null(paths$classification_alt) && !is.null(eva_result$classification_alt)) {
+    readr::write_csv(eva_result$classification_alt, paths$classification_alt)
+  }
   paths
 }

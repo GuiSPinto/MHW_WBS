@@ -553,7 +553,8 @@ list(
     write_eva_outputs(eva_result,
                       list(return_levels = here::here("outputs", "tables", "eva_return_levels.csv"),
                            nonstationary = here::here("outputs", "tables", "eva_nonstationary.csv"),
-                           classification = here::here("outputs", "tables", "record_shattering_classification.csv")))
+                           classification = here::here("outputs", "tables", "record_shattering_classification.csv"),
+                           classification_alt = here::here("outputs", "tables", "record_shattering_classification_sensitivity.csv")))
   ),
 
   # --- Numbers manifest (Phase 4) ----------------------------------------
@@ -590,6 +591,11 @@ list(
                           n_shatter$series_id[i], tolower(n_shatter$season[i]))]] <- n_shatter$n[i]
       }
       updates[["eva.record_shattering.total"]] <- sum(eva_result$classification$is_shattering)
+      updates[["eva.record_shattering.gev_mode"]] <- unique(eva_result$classification$gev_mode)[1]
+      if (!is.null(eva_result$classification_alt) && nrow(eva_result$classification_alt) > 0L) {
+        updates[["eva.record_shattering.alt.total"]] <- sum(eva_result$classification_alt$is_shattering)
+        updates[["eva.record_shattering.alt.gev_mode"]] <- unique(eva_result$classification_alt$gev_mode)[1]
+      }
       update_numbers(updates)
     },
     format = "file"
