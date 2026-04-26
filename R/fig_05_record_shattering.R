@@ -40,10 +40,11 @@ build_fig_05 <- function() {
     ncc_theme() +
     theme(axis.text.x = element_text(angle = 25, hjust = 1))
 
-  rep <- cls |> dplyr::filter(series_id == "sd22_bottom", season == "JJA") |>
+  pc_series <- "sd22_bottom"; pc_season <- "DJF"
+  rep <- cls |> dplyr::filter(series_id == pc_series, season == pc_season) |>
     dplyr::arrange(season_year)
   rs_mode <- if (length(unique(cls$gev_mode))) unique(cls$gev_mode)[1] else "stationary"
-  rs_label <- if (rs_mode == "stationary") "stationary" else "non-stationary"
+  rs_label <- if (rs_mode == "stationary") "baseline-stationary" else "non-stationary"
   pc <- ggplot(rep, aes(x = season_year, y = annual_max_anom)) +
     geom_line(colour = "grey60", linewidth = 0.4) +
     geom_point(aes(colour = classification), size = 1.4) +
@@ -54,7 +55,8 @@ build_fig_05 <- function() {
       name = NULL
     ) +
     labs(tag = "c", x = NULL, y = "Annual max anom. (degC)",
-         subtitle = sprintf("SD22 bottom JJA, %s 1000-yr threshold dashed", rs_label)) +
+         subtitle = sprintf("%s %s, %s 1000-yr threshold dashed",
+                            toupper(sub("_", " ", pc_series)), pc_season, rs_label)) +
     ncc_theme()
 
   pd <- cls |>
