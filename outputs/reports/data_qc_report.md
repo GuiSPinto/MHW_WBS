@@ -1,6 +1,6 @@
 # Data QC Report
 
-**Generated:** 2026-04-25 09:23:26 CEST
+**Generated:** 2026-07-23 13:29:42 CEST
 
 ## 1. Canonical data sources
 

@@ -13,7 +13,7 @@ test_that("parameters.yml loads and has expected top-level keys", {
 
 test_that("baseline periods are valid year ranges", {
   cfg <- yaml::read_yaml(here::here("config", "parameters.yml"))
-  for (b in c("primary", "conservative", "wmo")) {
+  for (b in c("primary", "recent", "wmo")) {
     rng <- cfg$baselines[[b]]
     expect_length(rng, 2)
     expect_true(rng[1] < rng[2])
@@ -31,9 +31,9 @@ test_that("counterfactual primary drivers include GMST and AMO", {
   expect_setequal(cfg$counterfactual$primary_drivers, c("GMST", "AMO"))
 })
 
-test_that("EVA classification is non_stationary as primary", {
+test_that("EVA classification is stationary as primary", {
   cfg <- yaml::read_yaml(here::here("config", "parameters.yml"))
-  expect_equal(cfg$eva$classification, "non_stationary")
+  expect_equal(cfg$eva$classification, "stationary")
 })
 
 test_that("series.yml defines exactly 4 series with required fields", {

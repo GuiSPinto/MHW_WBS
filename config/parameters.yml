@@ -1,6 +1,6 @@
 baselines:
   primary: [1950, 1985]
-  conservative: [1950, 1980]
+  recent: [1986, 2010]
   wmo: [1961, 1990]
 
 toe:
@@ -26,7 +26,7 @@ mhw:
   threshold_pct: 90
   min_duration_days: 5
   climatology_window_days: 11
-  reference_period: [1950, 1980]
+  reference_period: [1986, 2010]
 
 probabilistic:
   ref_period: [1950, 1970]

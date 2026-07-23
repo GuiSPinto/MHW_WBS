@@ -48,7 +48,7 @@ render_changepoint_report <- function(cp_all, consensus, out_path) {
              "Consensus changepoints concentrated in 1985–1990 across multiple series-seasons",
              "support the choice of **1950–1985** as the primary pre-shift baseline,",
              "ending before the 1988 Great Baltic Regime Shift (Möllmann et al. 2009).",
-             "Sensitivity analyses retain 1950–1980 (conservative) and 1961–1990 (WMO standard).")
+             "Sensitivity analyses retain 1986–2010 (recent) and 1961–1990 (WMO standard).")
 
   dir.create(dirname(out_path), recursive = TRUE, showWarnings = FALSE)
   writeLines(lines, out_path)

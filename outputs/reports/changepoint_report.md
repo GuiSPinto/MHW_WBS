@@ -1,6 +1,6 @@
 # Changepoint Detection Report
 
-**Generated:** 2026-04-25 09:57:04 CEST
+**Generated:** 2026-07-23 13:29:44 CEST
 
 ## 1. Methods
 
@@ -157,4 +157,4 @@
 Consensus changepoints concentrated in 1985–1990 across multiple series-seasons
 support the choice of **1950–1985** as the primary pre-shift baseline,
 ending before the 1988 Great Baltic Regime Shift (Möllmann et al. 2009).
-Sensitivity analyses retain 1950–1980 (conservative) and 1961–1990 (WMO standard).
+Sensitivity analyses retain 1986–2010 (recent) and 1961–1990 (WMO standard).

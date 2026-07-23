@@ -1,7 +1,7 @@
 library(tidyverse)
 library(here)
 
-render_toe_report <- function(toe_primary, toe_conservative, toe_wmo, out_path) {
+render_toe_report <- function(toe_primary, toe_recent, toe_wmo, out_path) {
   lines <- c(
     "# Time of Emergence Report",
     "",
@@ -30,18 +30,18 @@ render_toe_report <- function(toe_primary, toe_conservative, toe_wmo, out_path) 
 
   combos <- toe_primary |>
     dplyr::select(.data$series_id, .data$season, primary = .data$toe_year) |>
-    dplyr::left_join(toe_conservative |> dplyr::select(.data$series_id, .data$season,
-                                                       conservative = .data$toe_year),
+    dplyr::left_join(toe_recent |> dplyr::select(.data$series_id, .data$season,
+                                                 recent = .data$toe_year),
                      by = c("series_id", "season")) |>
     dplyr::left_join(toe_wmo |> dplyr::select(.data$series_id, .data$season,
                                               wmo = .data$toe_year),
                      by = c("series_id", "season"))
 
-  med_shift_cons <- median(combos$conservative - combos$primary, na.rm = TRUE)
+  med_shift_rec  <- median(combos$recent - combos$primary, na.rm = TRUE)
   med_shift_wmo  <- median(combos$wmo - combos$primary, na.rm = TRUE)
 
   lines <- c(lines,
-             sprintf("- Conservative (1950–1980): median shift = %+.1f years", med_shift_cons),
+             sprintf("- Recent (1986–2010): median shift = %+.1f years", med_shift_rec),
              sprintf("- WMO standard (1961–1990): median shift = %+.1f years", med_shift_wmo),
              "",
              "## 3. Headline counts",

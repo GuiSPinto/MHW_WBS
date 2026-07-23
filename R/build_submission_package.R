@@ -22,7 +22,7 @@ build_submission_package <- function(out_dir = here::here("submission")) {
 
   supp_csvs <- c(
     "toe_results_primary.csv",
-    "toe_results_conservative.csv",
+    "toe_results_recent.csv",
     "toe_results_wmo.csv",
     "snr_summary.csv",
     "fingerprinting_dlm_seasonal.csv",

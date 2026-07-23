@@ -238,9 +238,9 @@ list(
                 parameters$toe)
   ),
   tar_target(
-    toe_conservative,
+    toe_recent,
     run_toe_all(seasonal_means_table,
-                parameters$baselines$conservative,
+                parameters$baselines$recent,
                 parameters$toe)
   ),
   tar_target(
@@ -255,8 +255,8 @@ list(
     format = "file"
   ),
   tar_target(
-    toe_conservative_csv,
-    write_toe_results(toe_conservative, here::here("outputs", "tables", "toe_results_conservative.csv")),
+    toe_recent_csv,
+    write_toe_results(toe_recent, here::here("outputs", "tables", "toe_results_recent.csv")),
     format = "file"
   ),
   tar_target(
@@ -632,7 +632,7 @@ list(
     {
       source(here::here("R", "render_toe_report.R"))
       render_toe_report(
-        toe_primary, toe_conservative, toe_wmo,
+        toe_primary, toe_recent, toe_wmo,
         here::here("outputs", "reports", "toe_report.md")
       )
     },

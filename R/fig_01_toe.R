@@ -7,9 +7,9 @@ build_fig_01 <- function() {
   toe_pri <- readr::read_csv(here("outputs", "tables", "toe_results_primary.csv"),
                               show_col_types = FALSE) |>
     dplyr::mutate(baseline = "1950-1985")
-  toe_cons <- readr::read_csv(here("outputs", "tables", "toe_results_conservative.csv"),
+  toe_rec <- readr::read_csv(here("outputs", "tables", "toe_results_recent.csv"),
                                show_col_types = FALSE) |>
-    dplyr::mutate(baseline = "1950-1980")
+    dplyr::mutate(baseline = "1986-2010")
   toe_wmo  <- readr::read_csv(here("outputs", "tables", "toe_results_wmo.csv"),
                                show_col_types = FALSE) |>
     dplyr::mutate(baseline = "1961-1990")
@@ -54,7 +54,7 @@ build_fig_01 <- function() {
     labs(tag = "c", x = NULL, y = "SNR (2015-2024)") +
     ncc_theme()
 
-  combined <- dplyr::bind_rows(toe_pri, toe_cons, toe_wmo) |>
+  combined <- dplyr::bind_rows(toe_pri, toe_rec, toe_wmo) |>
     dplyr::filter(!is.na(toe_year))
   pd <- ggplot(combined, aes(x = baseline, y = toe_year, colour = season)) +
     geom_jitter(width = 0.15, size = 1.2, alpha = 0.85) +

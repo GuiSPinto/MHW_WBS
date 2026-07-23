@@ -1,6 +1,6 @@
 # Time of Emergence Report
 
-**Generated:** 2026-04-25 09:57:04 CEST
+**Generated:** 2026-07-23 13:29:42 CEST
 
 ## 1. Primary baseline (1950–1985)
 
@@ -27,7 +27,7 @@
 
 Median ToE shift (years) when changing baseline:
 
-- Conservative (1950–1980): median shift = +0.0 years
+- Recent (1986–2010): median shift = +2.0 years
 - WMO standard (1961–1990): median shift = +1.0 years
 
 ## 3. Headline counts

@@ -1,6 +1,6 @@
 # Extreme Value Analysis Report
 
-**Generated:** 2026-04-26 10:38:01 CEST
+**Generated:** 2026-07-23 13:29:42 CEST
 
 ## 1. Return levels (stationary GEV, °C anomaly)
 
