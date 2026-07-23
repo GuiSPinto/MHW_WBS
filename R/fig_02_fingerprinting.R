@@ -30,33 +30,49 @@ build_fig_02 <- function() {
     geom_tile(colour = "white", linewidth = 0.4) +
     scale_fill_gradient2(low = "#3b4cc0", mid = "white", high = "#b40426",
                           midpoint = 0, na.value = "grey80",
-                          name = "gamma") +
+                          name = "gamma", breaks = c(0, 1, 2),
+                          guide = guide_colourbar(barwidth = grid::unit(30, "mm"),
+                                                  barheight = grid::unit(2.5, "mm"),
+                                                  title.vjust = 1)) +
     facet_wrap(~ driver, nrow = 1) +
     labs(tag = "b", x = NULL, y = NULL) +
-    ncc_theme()
+    ncc_theme() +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1),
+          panel.spacing.x = grid::unit(4, "mm"))
 
-  pc <- cf |>
+  cf_decade <- cf |>
     dplyr::filter(year >= 1980) |>
-    ggplot(aes(x = year, y = attributable_days, colour = series_id)) +
-    geom_line(linewidth = 0.5, alpha = 0.85) +
-    geom_smooth(method = "loess", span = 0.4, se = FALSE, linewidth = 0.7,
-                show.legend = FALSE) +
-    scale_colour_manual(values = SERIES_COLOURS, labels = SERIES_LABELS, name = NULL) +
+    dplyr::mutate(decade = paste0(floor(year / 10) * 10, "s")) |>
+    dplyr::group_by(series_id, decade) |>
+    dplyr::summarise(mean_attr = mean(attributable_days, na.rm = TRUE), .groups = "drop")
+  pc <- ggplot(cf_decade, aes(x = decade, y = mean_attr, fill = series_id)) +
+    geom_col(position = position_dodge(width = 0.8), width = 0.75) +
+    scale_fill_manual(values = SERIES_COLOURS, labels = SERIES_LABELS, name = NULL) +
     labs(tag = "c", x = NULL, y = "Attributable MHW days/yr",
-         subtitle = "GMST + AMO removed via DLM gamma") +
+         subtitle = "Mean per decade (GMST + AMO removed)") +
     ncc_theme()
 
   cf_summary <- cf |>
     dplyr::group_by(year) |>
-    dplyr::summarise(obs = mean(obs_mhw_days, na.rm = TRUE),
-                     counterfactual = mean(cf_mhw_days, na.rm = TRUE),
-                     .groups = "drop") |>
-    tidyr::pivot_longer(c("obs", "counterfactual"), names_to = "scenario",
-                         values_to = "mhw_days")
-  pd <- ggplot(cf_summary, aes(x = year, y = mhw_days, colour = scenario)) +
+    dplyr::summarise(obs_mean = mean(obs_mhw_days, na.rm = TRUE),
+                     obs_sd   = sd(obs_mhw_days, na.rm = TRUE),
+                     cf_mean  = mean(cf_mhw_days, na.rm = TRUE),
+                     cf_sd    = sd(cf_mhw_days, na.rm = TRUE),
+                     .groups = "drop")
+  cf_long <- dplyr::bind_rows(
+    dplyr::transmute(cf_summary, year, scenario = "Observed",
+                     mean = obs_mean, sd = obs_sd),
+    dplyr::transmute(cf_summary, year, scenario = "Counterfactual",
+                     mean = cf_mean, sd = cf_sd)
+  ) |>
+    dplyr::mutate(scenario = factor(scenario, levels = c("Observed", "Counterfactual")))
+  pd <- ggplot(cf_long, aes(x = year, y = mean, colour = scenario, fill = scenario)) +
+    geom_ribbon(aes(ymin = mean - sd, ymax = mean + sd), colour = NA, alpha = 0.2) +
     geom_line(linewidth = 0.6) +
-    scale_colour_manual(values = c(obs = "#d62728", counterfactual = "grey50"),
-                         labels = c("Observed", "Counterfactual"), name = NULL) +
+    scale_colour_manual(values = c(Observed = "#d62728", Counterfactual = "grey50"),
+                         name = NULL) +
+    scale_fill_manual(values = c(Observed = "#d62728", Counterfactual = "grey50"),
+                       name = NULL) +
     labs(tag = "d", x = NULL, y = "MHW days/yr (mean across series)") +
     ncc_theme()
 

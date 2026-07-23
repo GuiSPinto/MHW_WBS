@@ -22,7 +22,12 @@ build_fig_01 <- function() {
     geom_text(aes(label = ifelse(is.na(toe_year), "n.e.", as.character(toe_year))),
               size = 2.2, colour = "white", fontface = "bold") +
     scale_fill_viridis_c(option = "plasma", direction = -1, na.value = "grey70",
-                         name = "ToE year") +
+                         name = "ToE year",
+                         breaks = scales::breaks_width(5),
+                         labels = scales::label_number(accuracy = 1, big.mark = ""),
+                         guide = guide_colourbar(barwidth = grid::unit(32, "mm"),
+                                                 barheight = grid::unit(2.5, "mm"),
+                                                 title.vjust = 1)) +
     scale_y_discrete(labels = SERIES_LABELS) +
     labs(tag = "a", x = NULL, y = NULL) +
     ncc_theme()
@@ -34,6 +39,10 @@ build_fig_01 <- function() {
   threshold <- bs$baseline_mean + 2 * bs$baseline_sd
 
   pb <- ggplot(rep, aes(x = season_year)) +
+    annotate("rect", xmin = -Inf, xmax = Inf,
+             ymin = bs$baseline_mean - 2 * bs$baseline_sd,
+             ymax = bs$baseline_mean + 2 * bs$baseline_sd,
+             fill = "grey85", alpha = 0.5) +
     geom_point(aes(y = mean_temp_c), size = 0.6, colour = "grey60") +
     geom_line(data = data.frame(year = lo$x, signal = lo$y),
               aes(x = year, y = signal), colour = SERIES_COLOURS["sd22_bottom"], linewidth = 0.8) +
