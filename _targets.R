@@ -557,7 +557,8 @@ list(
                       list(return_levels = here::here("outputs", "tables", "eva_return_levels.csv"),
                            nonstationary = here::here("outputs", "tables", "eva_nonstationary.csv"),
                            classification = here::here("outputs", "tables", "record_shattering_classification.csv"),
-                           classification_alt = here::here("outputs", "tables", "record_shattering_classification_sensitivity.csv")))
+                           classification_alt = here::here("outputs", "tables", "record_shattering_classification_sensitivity.csv"),
+                           classification_alt_events = here::here("outputs", "tables", "record_shattering_sensitivity_events.csv")))
   ),
 
   # --- Numbers manifest (Phase 4) ----------------------------------------
@@ -585,6 +586,10 @@ list(
         updates[[paste0(prefix, ".far")]] <- r$far
         updates[[paste0(prefix, ".duration_change_pct")]] <- r$duration_change_pct
       }
+      updates[["mhw.risk_ratio.range_min"]] <- min(mhw_attribution$risk_ratio, na.rm = TRUE)
+      updates[["mhw.risk_ratio.range_max"]] <- max(mhw_attribution$risk_ratio, na.rm = TRUE)
+      updates[["mhw.duration_change_pct.range_min"]] <- min(mhw_attribution$duration_change_pct, na.rm = TRUE)
+      updates[["mhw.duration_change_pct.range_max"]] <- max(mhw_attribution$duration_change_pct, na.rm = TRUE)
       n_shatter <- eva_result$classification |>
         dplyr::filter(.data$is_shattering) |>
         dplyr::group_by(.data$series_id, .data$season) |>

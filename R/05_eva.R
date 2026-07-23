@@ -260,5 +260,13 @@ write_eva_outputs <- function(eva_result, paths) {
   if (!is.null(paths$classification_alt) && !is.null(eva_result$classification_alt)) {
     readr::write_csv(eva_result$classification_alt, paths$classification_alt)
   }
+  # Filtered table of just the non-stationary record-shattering events (for the
+  # Extended Data table, which otherwise shows only early "normal" rows).
+  if (!is.null(paths$classification_alt_events) && !is.null(eva_result$classification_alt)) {
+    ev <- eva_result$classification_alt |>
+      dplyr::filter(.data$is_shattering) |>
+      dplyr::arrange(.data$series_id, .data$season, .data$season_year)
+    readr::write_csv(ev, paths$classification_alt_events)
+  }
   paths
 }

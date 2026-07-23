@@ -1,0 +1,5 @@
+season_year,annual_max_anom,rl_10,rl_rs,is_breaking,is_shattering,classification,series_id,season,gev_mode
+2023,3.4902947057891884,1.9276152003982097,3.4559655208080233,TRUE,TRUE,record_shattering,sd22_bottom,SON,non_stationary
+2024,3.4742084422269954,1.9276152003982097,3.472536675737693,TRUE,TRUE,record_shattering,sd22_bottom,SON,non_stationary
+1990,6.630686832740256,4.583002022931241,6.077049519800116,TRUE,TRUE,record_shattering,sd22_surface,MAM,non_stationary
+1990,6.66665463656431,4.3813275366995015,6.136396483274783,TRUE,TRUE,record_shattering,sd24_surface,MAM,non_stationary

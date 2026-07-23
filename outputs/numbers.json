@@ -368,5 +368,9 @@
   "eva.record_shattering.sd24_surface.jja.n": 1,
   "eva.record_shattering.sd24_surface.mam.n": 5,
   "eva.record_shattering.sd24_surface.son.n": 1,
-  "eva.record_shattering.sd22_bottom.jja.n": 6
+  "eva.record_shattering.sd22_bottom.jja.n": 6,
+  "mhw.risk_ratio.range_min": 3.24489795918367,
+  "mhw.risk_ratio.range_max": 4.32258064516129,
+  "mhw.duration_change_pct.range_min": 22.3115128002899,
+  "mhw.duration_change_pct.range_max": 174.216302873351
 }
