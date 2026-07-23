@@ -45,7 +45,7 @@ R -e "testthat::test_file('tests/testthat/test-toe.R')"
 - `R/03_probabilistic.R` — Stott-style PR/FAR with bootstrap CIs
 - `R/03_mhw_detection.R`, `R/03_mhw_attribution.R` — Hobday hierarchical MHW detection, pre/post-ToE risk ratios
 - `R/04_event_attribution.R` — GAM de-forcing on E₂ cumulative intensity
-- `R/05_eva.R` — stationary + non-stationary GEV; produces *both* record-shattering classifications (headline = baseline-period stationary; sensitivity = full-series non-stationary)
+- `R/05_eva.R` — stationary + non-stationary GEV; co-headlines *both* record-shattering classifications (baseline-stationary = Gumbel tail, upper 95% CI of the 100-yr return level fitted to the pre-warming baseline; non-stationary = year-specific 100-yr level on the full series). Record-breaking = exceeds the baseline maximum; only complete post-baseline seasons are classified
 - `R/fig_0X_*.R` — one ggplot/patchwork figure builder per main figure
 - `R/render_*.R` — markdown reports under `outputs/reports/`
 - `R/inject_numbers.R` — substitutes `{{num:key}}` and `{{table:csv|cols=..|digits=..}}` placeholders in a markdown template
