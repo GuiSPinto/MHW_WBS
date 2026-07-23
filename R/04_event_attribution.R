@@ -25,7 +25,11 @@ gam_deforce <- function(annual_df, k = 8, early_period = c(1982, 2000)) {
   annual_df |>
     dplyr::mutate(
       fitted_trend = as.numeric(fitted),
-      e2_deforced = as.numeric(early_mean + resid)
+      # Counterfactual E2 is a cumulative intensity and cannot be negative;
+      # floor the additive reconstruction at zero. Thresholds are all > 0, so
+      # exceedance counts (and hence PR/FAR) are unaffected — this only removes
+      # the unphysical sub-zero excursions from the reconstructed series.
+      e2_deforced = pmax(0, as.numeric(early_mean + resid))
     )
 }
 

@@ -23,41 +23,45 @@ build_fig_04 <- function() {
          subtitle = "SD22 bottom") +
     ncc_theme()
 
-  pb <- grid |>
-    dplyr::mutate(series_label = SERIES_LABELS[series_id]) |>
-    ggplot(aes(x = threshold, y = pr, colour = series_id, fill = series_id)) +
-    geom_ribbon(aes(ymin = pr_ci_lower, ymax = pr_ci_upper),
-                alpha = 0.15, colour = NA) +
-    geom_line(linewidth = 0.6) +
+  grid <- grid |>
+    dplyr::mutate(series_label = factor(SERIES_LABELS[series_id], levels = SERIES_LABELS))
+
+  pb <- ggplot(grid, aes(x = threshold, y = pr)) +
+    geom_ribbon(aes(ymin = pr_ci_lower, ymax = pr_ci_upper, fill = series_id),
+                alpha = 0.2, colour = NA) +
+    geom_line(aes(colour = series_id), linewidth = 0.6) +
     geom_hline(yintercept = 1, linetype = "dashed", colour = "grey50", linewidth = 0.3) +
-    scale_colour_manual(values = SERIES_COLOURS, labels = SERIES_LABELS, name = NULL) +
+    facet_wrap(~ series_label, nrow = 2, scales = "free_y") +
+    scale_colour_manual(values = SERIES_COLOURS, guide = "none") +
     scale_fill_manual(values = SERIES_COLOURS, guide = "none") +
     labs(tag = "b", x = "E2 threshold (degC*days)", y = "PR") +
     ncc_theme()
 
-  pc <- grid |>
-    dplyr::mutate(series_label = SERIES_LABELS[series_id]) |>
-    ggplot(aes(x = threshold, y = far, colour = series_id, fill = series_id)) +
-    geom_ribbon(aes(ymin = far_ci_lower, ymax = far_ci_upper),
-                alpha = 0.15, colour = NA) +
-    geom_line(linewidth = 0.6) +
-    scale_colour_manual(values = SERIES_COLOURS, labels = SERIES_LABELS, guide = "none") +
+  pc <- ggplot(grid, aes(x = threshold, y = far)) +
+    geom_ribbon(aes(ymin = far_ci_lower, ymax = far_ci_upper, fill = series_id),
+                alpha = 0.2, colour = NA) +
+    geom_line(aes(colour = series_id), linewidth = 0.6) +
+    facet_wrap(~ series_label, nrow = 2) +
+    scale_colour_manual(values = SERIES_COLOURS, guide = "none") +
     scale_fill_manual(values = SERIES_COLOURS, guide = "none") +
     labs(tag = "c", x = "E2 threshold (degC*days)", y = "FAR") +
     ncc_theme()
 
   pd <- main |>
-    dplyr::mutate(series_label = SERIES_LABELS[series_id]) |>
-    ggplot(aes(x = pr, y = factor(series_label, levels = SERIES_LABELS), colour = series_id)) +
-    geom_segment(aes(x = 1, xend = pr, yend = series_label), linewidth = 0.5) +
+    dplyr::mutate(series_label = factor(SERIES_LABELS[series_id], levels = SERIES_LABELS)) |>
+    ggplot(aes(x = pr, y = series_label, colour = series_id)) +
+    geom_vline(xintercept = 1, linetype = "dashed", colour = "grey50", linewidth = 0.3) +
+    geom_errorbarh(aes(xmin = pr_ci_lower, xmax = pr_ci_upper),
+                   height = 0.22, linewidth = 0.4) +
     geom_point(size = 2) +
-    geom_text(aes(label = sprintf("FAR=%.2f", far)),
-              hjust = -0.2, size = 2.4, vjust = -0.5) +
+    geom_text(aes(label = sprintf("FAR=%.2f", far)), vjust = -1.1, size = 2.2) +
     scale_colour_manual(values = SERIES_COLOURS, guide = "none") +
-    labs(tag = "d", x = "PR at E2 = 150 degC*days", y = NULL) +
+    scale_x_continuous(expand = expansion(mult = c(0.03, 0.08))) +
+    scale_y_discrete(expand = expansion(add = c(0.6, 0.9))) +
+    labs(tag = "d", x = "PR at E2 = 150 degC*days (95% CI)", y = NULL) +
     ncc_theme()
 
   fig <- (pa + pb) / (pc + pd)
-  save_ncc_figure(fig, "fig_04_event_attribution", width_mm = 183, height_mm = 150)
+  save_ncc_figure(fig, "fig_04_event_attribution", width_mm = 183, height_mm = 180)
   fig
 }
