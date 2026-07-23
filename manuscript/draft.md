@@ -36,7 +36,7 @@ We furthermore implemented a counterfactual reconstruction that removes the GMST
 
 **Fig. 2 | Detection and attribution of the forced warming signal via state-space dynamic linear modelling and counterfactual reconstruction.** **a**, Median dynamic linear model (DLM) regression coefficient γ per series and driver, with whiskers spanning the seasonal min–max range; coefficients with a 90% confidence interval excluding zero are considered detected. **b**, Per-(series × season × driver) γ heatmap for the three drivers tested (global mean surface temperature, GMST; North Atlantic Oscillation, NAO; Atlantic Multidecadal Oscillation, AMO); cell values are point estimates, warm/cool colours denote positive/negative scaling. **c**, Mean attributable marine-heatwave (MHW) days per year within each decade (1980s to 2020s, the 2020s bin covering 2020 to 2024) for each series, where attributable days are the difference in MHW days detected on the observed and on the GMST/AMO-removed counterfactual series. **d**, Mean annual MHW days across the four series for the observed (red) and counterfactual (grey) climates; shaded bands give the across-series ±1 s.d. envelope. MHWs are detected following Hobday *et al.* (day-of-year 90th-percentile threshold over the 1986–2010 climatology, 11-day window, ≥ 5 consecutive days). DLM regression coefficients are fitted per (series × season × driver) at the lag minimising RMSE (NAO 0–2 yr; AMO 0–5 yr).
 
-**Marine-heatwave risk shift.** Furthermore, we conducted a probabilistic attribution following Stott *et al.*<sup>33</sup> (i.e., 1950–1970 reference period, 2010–2024 current period, 90th percentile of reference) and obtained probability ratios of 1.69 to 2.20 and FAR values of 0.408 to 0.546 across the four series (Fig. 3a). Kolmogorov-Smirnov tests reject distributional equivalence at *P* < 10^−70^ for every series, hence demonstrating that the distribution shift is robust. Moreover, our comparison of MHW events detected via the Hobday *et al.*<sup>34</sup> hierarchical definition before and after each series-specific median ToE year revealed that the post-emergence rate of MHW events per year is consistently elevated (i.e., risk ratios 3.73 to 4.32 across series, Fig. 3b). Mean MHW duration has increased by 22.31 to 174.2% across series, with bottom waters showing the largest relative changes (Fig. 3c). Our generalised extreme value (GEV) analysis on annual maximum seasonal anomalies furthermore confirms that the upper tail of the temperature distribution has lengthened (Fig. 3d).
+**Marine-heatwave risk shift.** Furthermore, we conducted a probabilistic attribution following Stott *et al.*<sup>33</sup> (i.e., 1950–1970 reference period, 2010–2024 current period, 90th percentile of reference) and obtained probability ratios of 1.69 to 2.20 and FAR values of 0.408 to 0.546 across the four series (Fig. 3a). Kolmogorov-Smirnov tests reject distributional equivalence at *P* < 10^−70^ for every series, hence demonstrating that the distribution shift is robust. Moreover, our comparison of MHW events detected via the Hobday *et al.*<sup>34</sup> hierarchical definition before and after each series-specific median ToE year revealed that the post-emergence rate of MHW events per year is consistently elevated (i.e., risk ratios 3.24 to 4.32 across series, Fig. 3b). Mean MHW duration has increased by 22.31 to 174.2% across series, with bottom waters showing the largest relative changes (Fig. 3c). Our generalised extreme value (GEV) analysis on annual maximum seasonal anomalies furthermore confirms that the upper tail of the temperature distribution has lengthened (Fig. 3d).
 
 ![Figure 3](../outputs/figures/main/fig_03_mhw_risk.png)
 
@@ -52,7 +52,7 @@ We furthermore implemented a counterfactual reconstruction that removes the GMST
 
 ![Figure 5](../outputs/figures/main/fig_05_record_shattering.png)
 
-**Fig. 5 | Record-shattering extremes under the baseline-stationary GEV classification.** **a**, Year-by-year classification per (series × season), applied to post-1985 years against the 1950–1985 baseline: *normal* (annual maximum below the baseline 10-year return level), *elevated* (up to the baseline-period maximum), *record-breaking* (exceeding the baseline-period maximum) and *record-shattering* (exceeding the upper 95% CI of the baseline 100-year return level of a tail-stabilised Gumbel fit). Baseline (1950–1985) years serve as the reference and appear as normal or elevated only. **b**, Estimated location-parameter slope μ~1~ per (series × season) from the *non-stationary* GEV with linearly time-varying location μ(*t*) = μ~0~ + μ~1~·*t* fitted to the full 1950–2024 series; positive μ~1~ indicates a shifting upper tail, the discrete fill (significant/n.s.) reflects a likelihood-ratio test against the stationary model. **c**, SD22 bottom DJF annual maximum anomaly time series (points) with the headline baseline-stationary record-shattering threshold (upper 95% CI of the 100-year return level, red dashed line); post-1985 points exceeding it are classified as record-shattering. The DJF (December–February) bottom-water series is shown because it captures a coherent post-2010 cluster of record-shattering winters in the Belt Sea bottom layer; equivalent panels for the other 15 series–season combinations are derivable from the underlying classification table. **d**, Total record-shattering count per (series × season) over 1950–2024 under the baseline-stationary classification (33 events in total). The co-headline non-stationary classification (4 event(s)) is reported in Extended Data Table 5. SD22, Belt Sea; SD24, Arkona Basin.
+**Fig. 5 | Record-shattering extremes under the baseline-stationary GEV classification.** **a**, Year-by-year classification per (series × season), applied to post-1985 years against the 1950–1985 baseline: *normal* (annual maximum below the baseline 10-year return level), *elevated* (up to the baseline-period maximum), *record-breaking* (exceeding the baseline-period maximum) and *record-shattering* (exceeding the upper 95% CI of the baseline 100-year return level of a tail-stabilised Gumbel fit). Baseline (1950–1985) years serve as the reference and appear as normal or elevated only. **b**, Estimated location-parameter slope μ~1~ per (series × season) from the *non-stationary* GEV with linearly time-varying location μ(*t*) = μ~0~ + μ~1~·*t* fitted to the full 1950–2024 series; positive μ~1~ indicates a shifting upper tail, the discrete fill (significant/n.s.) reflects a likelihood-ratio test against the stationary model. **c**, SD22 bottom DJF annual maximum anomaly time series (points) with the headline baseline-stationary record-shattering threshold (upper 95% CI of the 100-year return level, red dashed line); post-1985 points exceeding it are classified as record-shattering. The DJF (December–February) bottom-water series is shown because it captures a coherent post-2010 cluster of record-shattering winters in the Belt Sea bottom layer; equivalent panels for the other 15 series–season combinations are derivable from the underlying classification table. **d**, Total record-shattering count per (series × season) over the post-1985 classification window (1986–2024) under the baseline-stationary classification (33 events in total). The co-headline non-stationary classification (4 event(s)) is reported in Extended Data Table 5. SD22, Belt Sea; SD24, Arkona Basin.
 
 ## Discussion
 
@@ -282,29 +282,13 @@ Location-parameter slope μ₁, likelihood-ratio *P*-value vs stationary, AIC fo
 | sd24_surface | SON | 0.020 | 0.000 | -207.253 | -189.224 |
 | sd24_bottom | SON | 0.015 | 0.000 | -163.327 | -145.699 |
 
-### Extended Data Table 5 | Record-shattering classification under the non-stationary GEV (sensitivity)
+### Extended Data Table 5 | Record-shattering events under the co-headline non-stationary GEV classification
 
-Year-by-year record-shattering count under the co-headline non-stationary classification (full-series Gumbel fit, time-varying location parameter, year-specific 100-year return level); compare with the baseline-stationary classification reported in Fig. 5d. Total non-stationary record-shattering events: 4.
+Record-shattering events under the non-stationary classification (full-series Gumbel fit, time-varying location parameter, year-specific 100-year return level), each listed with its annual maximum anomaly and the year-specific threshold it exceeded; compare with the baseline-stationary classification reported in Fig. 5d. Total non-stationary record-shattering events: 4.
 
-| series_id | season | season_year | annual_max_anom | rl_rs | classification |
-|---|---|---|---|---|---|
-| sd22_surface | DJF | 1951 | 0.88 | 5.02 | normal |
-| sd22_surface | DJF | 1952 | 1.90 | 5.05 | normal |
-| sd22_surface | DJF | 1953 | 1.16 | 5.09 | normal |
-| sd22_surface | DJF | 1954 | 1.48 | 5.12 | normal |
-| sd22_surface | DJF | 1955 | 0.83 | 5.16 | normal |
-| sd22_surface | DJF | 1956 | 0.79 | 5.19 | normal |
-| sd22_surface | DJF | 1957 | 1.75 | 5.23 | normal |
-| sd22_surface | DJF | 1958 | 0.83 | 5.26 | normal |
-| sd22_surface | DJF | 1959 | 1.17 | 5.30 | normal |
-| sd22_surface | DJF | 1960 | 1.61 | 5.33 | normal |
-| sd22_surface | DJF | 1961 | 1.84 | 5.36 | normal |
-| sd22_surface | DJF | 1962 | 1.44 | 5.40 | normal |
-| sd22_surface | DJF | 1963 | -0.22 | 5.43 | normal |
-| sd22_surface | DJF | 1964 | 1.10 | 5.47 | normal |
-| sd22_surface | DJF | 1965 | 1.28 | 5.50 | normal |
-| sd22_surface | DJF | 1966 | 0.88 | 5.54 | normal |
-| sd22_surface | DJF | 1967 | 1.36 | 5.57 | normal |
-| sd22_surface | DJF | 1968 | 0.43 | 5.61 | normal |
-| sd22_surface | DJF | 1969 | 0.73 | 5.64 | normal |
-| sd22_surface | DJF | 1970 | -1.13 | 5.68 | normal |
+| series_id | season | season_year | annual_max_anom | rl_rs |
+|---|---|---|---|---|
+| sd22_bottom | SON | 2023 | 3.49 | 3.46 |
+| sd22_bottom | SON | 2024 | 3.47 | 3.47 |
+| sd22_surface | MAM | 1990 | 6.63 | 6.08 |
+| sd24_surface | MAM | 1990 | 6.67 | 6.14 |
