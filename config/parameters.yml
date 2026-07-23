@@ -44,11 +44,14 @@ event_attribution:
 
 eva:
   return_periods: [10, 50, 100, 500, 1000, 2000]
+  rs_return_period: 100          # record-shattering threshold return period (data-supportable; 1000 is not)
+  rs_tail: "Gumbel"              # tail-stabilised fit; a free GEV shape is unreliable on ~36 baseline maxima
+  rs_classify_bound: "upper_ci"  # classify against the upper 95% CI of the return level, not the point estimate
   pot_threshold_pct_search: [95, 93, 90]
   pot_min_exceedances: 25
   pot_decluster_run_length: 3
   bootstrap_n: 1000
-  classification: "stationary"   # headline; non-stationary is written as a sensitivity table
+  classification: "stationary"   # headline; non-stationary reported alongside (co-headline)
 
 counterfactual:
   primary_drivers: ["GMST", "AMO"]

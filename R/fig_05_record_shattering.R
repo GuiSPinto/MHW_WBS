@@ -35,10 +35,11 @@ build_fig_05 <- function() {
     scale_fill_manual(values = c(`TRUE` = "#d62728", `FALSE` = "grey80"),
                        labels = c(`TRUE` = "p<0.05", `FALSE` = "n.s."), name = NULL,
                        na.value = "grey60") +
-    facet_wrap(~ factor(series_label, levels = SERIES_LABELS), nrow = 1) +
+    facet_wrap(~ factor(series_label, levels = SERIES_LABELS), nrow = 2) +
     labs(tag = "b", x = NULL, y = "Non-stat GEV mu slope") +
     ncc_theme() +
-    theme(axis.text.x = element_text(angle = 25, hjust = 1))
+    theme(axis.text.x = element_text(angle = 45, hjust = 1),
+          panel.spacing.x = grid::unit(3, "mm"))
 
   pc_series <- "sd22_bottom"; pc_season <- "DJF"
   rep <- cls |> dplyr::filter(series_id == pc_series, season == pc_season) |>
@@ -48,14 +49,16 @@ build_fig_05 <- function() {
   pc <- ggplot(rep, aes(x = season_year, y = annual_max_anom)) +
     geom_line(colour = "grey60", linewidth = 0.4) +
     geom_point(aes(colour = classification), size = 1.4) +
-    geom_line(aes(y = rl_1000_ns), colour = "#b30000", linetype = "dashed", linewidth = 0.5) +
+    geom_line(aes(y = rl_rs), colour = "#b30000", linetype = "dashed", linewidth = 0.5) +
     scale_colour_manual(
       values = c(normal = "grey60", elevated = "#fee08b",
                   record_breaking = "#fc8d59", record_shattering = "#b30000"),
-      name = NULL
+      labels = c(normal = "normal", elevated = "elevated",
+                 record_breaking = "record-breaking", record_shattering = "record-shattering"),
+      name = NULL, guide = guide_legend(nrow = 2)
     ) +
     labs(tag = "c", x = NULL, y = "Annual max anom. (degC)",
-         subtitle = sprintf("%s %s, %s 1000-yr threshold dashed",
+         subtitle = sprintf("%s %s, %s 100-yr threshold (upper CI) dashed",
                             toupper(sub("_", " ", pc_series)), pc_season, rs_label)) +
     ncc_theme()
 
@@ -66,7 +69,8 @@ build_fig_05 <- function() {
     ggplot(aes(x = season, y = factor(series_label, levels = SERIES_LABELS), fill = n)) +
     geom_tile(colour = "white", linewidth = 0.5) +
     geom_text(aes(label = n), colour = "white", fontface = "bold", size = 2.4) +
-    scale_fill_gradient(low = "#fdd49e", high = "#b30000", name = "N", na.value = "grey90") +
+    scale_fill_gradient(low = "#fdd49e", high = "#b30000", name = "N", na.value = "grey90",
+                        breaks = scales::breaks_width(2)) +
     labs(tag = "d", x = NULL, y = NULL) +
     ncc_theme()
 

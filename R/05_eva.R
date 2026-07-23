@@ -74,24 +74,37 @@ seasonal_anomaly_max <- function(df, season, baseline_period) {
 
   df_an |>
     dplyr::group_by(.data$season_year) |>
+    # Complete seasons only: require all three constituent months to be present.
+    # This drops the boundary winters created by the DJF Dec -> year+1 convention
+    # (the December-only final "winter" and the first winter missing its December).
+    dplyr::filter(dplyr::n_distinct(.data$month) == 3L) |>
     dplyr::summarise(annual_max_anom = max(.data$anom, na.rm = TRUE),
                      .groups = "drop") |>
     dplyr::filter(is.finite(.data$annual_max_anom))
 }
 
-#' Classify each season-year as Normal / Record-breaking / Record-shattering.
+#' Classify each season-year as Normal / Elevated / Record-breaking / Record-shattering.
 #'
-#' Under `gev_classification = "stationary"` the GEV is fitted on the
-#' `baseline_period` only (pre-warming reference, following Fischer et al. 2021),
-#' and ALL years are compared to those fixed thresholds. Under `"non_stationary"`
-#' the GEV is fitted on the full series with a linearly time-varying location
-#' parameter, and each year is compared to the year-specific 1000-yr return level.
+#' The reference is the pre-warming `baseline_period`. Record-breaking = the value
+#' exceeds the baseline-period maximum; record-shattering = it exceeds the upper
+#' 95% CI of the `rs_return_period`-year return level of a tail-stabilised fit
+#' (`tail`, default Gumbel) to the reference distribution. Only post-baseline
+#' years are eligible for the breaking/shattering categories — baseline years
+#' define the reference and are classified normal/elevated only, which removes
+#' the cold-start artifact of a running maximum seeded at the series start.
+#' Under `gev_classification = "non_stationary"` the reference return level varies
+#' linearly with year. `classify_bound = "upper_ci"` guards the small-sample
+#' extrapolation by classifying against the return-level upper CI rather than the
+#' (over-confident) point estimate.
 classify_record_shattering <- function(maxima_df, gev_classification = "stationary",
-                                        rs_return_period = 1000,
-                                        baseline_period = NULL) {
+                                        rs_return_period = 100,
+                                        baseline_period = NULL,
+                                        tail = "Gumbel",
+                                        classify_bound = "upper_ci") {
   if (nrow(maxima_df) < 15L) return(tibble::tibble())
   maxima_df <- maxima_df |> dplyr::arrange(.data$season_year)
 
+  # Reference sample: baseline-period only for the stationary headline.
   if (gev_classification == "stationary" && !is.null(baseline_period)) {
     in_baseline <- maxima_df$season_year >= baseline_period[1] &
                    maxima_df$season_year <= baseline_period[2]
@@ -100,36 +113,54 @@ classify_record_shattering <- function(maxima_df, gev_classification = "stationa
   } else {
     fit_vals <- maxima_df$annual_max_anom
   }
-  fit_s <- extRemes::fevd(fit_vals, type = "GEV")
-  rl_10   <- as.numeric(extRemes::return.level(fit_s, return.period = 10))
-  rl_1000 <- as.numeric(extRemes::return.level(fit_s, return.period = rs_return_period))
 
+  fit_s <- extRemes::fevd(fit_vals, type = tail)
+  rl_10 <- as.numeric(extRemes::return.level(fit_s, return.period = 10))
+  rl_rs_point <- as.numeric(extRemes::return.level(fit_s, return.period = rs_return_period))
+
+  # Guard the small-sample extrapolation: classify against the upper 95% CI of
+  # the return level rather than the over-confident point estimate.
+  rl_rs_bound <- rl_rs_point
+  if (identical(classify_bound, "upper_ci")) {
+    ci_rs <- tryCatch(
+      extRemes::ci(fit_s, return.period = rs_return_period, method = "normal"),
+      error = function(e) NULL)
+    up <- suppressWarnings(as.numeric(ci_rs))
+    if (length(up) >= 3L && is.finite(up[3])) rl_rs_bound <- up[3]
+  }
+
+  # Year-specific threshold under the non-stationary reference.
   if (gev_classification == "non_stationary") {
     yr_c <- maxima_df$season_year - mean(maxima_df$season_year)
     fit_ns <- tryCatch(
-      extRemes::fevd(maxima_df$annual_max_anom, type = "GEV",
+      extRemes::fevd(maxima_df$annual_max_anom, type = tail,
                       location.fun = ~ yr_c,
                       data = data.frame(yr_c = yr_c)),
       error = function(e) NULL
     )
     if (!is.null(fit_ns)) {
       rl_seq <- as.numeric(extRemes::return.level(fit_ns, return.period = rs_return_period))
-      if (length(rl_seq) == nrow(maxima_df)) {
-        rl_1000_ns <- rl_seq
-      } else {
-        rl_1000_ns <- rep(rl_1000, nrow(maxima_df))
-      }
+      rl_rs_thresh <- if (length(rl_seq) == nrow(maxima_df)) rl_seq else rep(rl_rs_bound, nrow(maxima_df))
     } else {
-      rl_1000_ns <- rep(rl_1000, nrow(maxima_df))
+      rl_rs_thresh <- rep(rl_rs_bound, nrow(maxima_df))
     }
   } else {
-    rl_1000_ns <- rep(rl_1000, nrow(maxima_df))
+    rl_rs_thresh <- rep(rl_rs_bound, nrow(maxima_df))
   }
 
-  running_max <- cummax(maxima_df$annual_max_anom)
-  prev_max <- c(-Inf, running_max[-length(running_max)])
-  is_breaking <- maxima_df$annual_max_anom > prev_max
-  is_shattering <- maxima_df$annual_max_anom > rl_1000_ns
+  # Pre-warming reference maximum and post-baseline eligibility.
+  if (!is.null(baseline_period)) {
+    bl_vals <- maxima_df$annual_max_anom[maxima_df$season_year >= baseline_period[1] &
+                                         maxima_df$season_year <= baseline_period[2]]
+    baseline_max <- if (length(bl_vals)) max(bl_vals, na.rm = TRUE) else max(maxima_df$annual_max_anom, na.rm = TRUE)
+    post_baseline <- maxima_df$season_year > baseline_period[2]
+  } else {
+    baseline_max <- max(maxima_df$annual_max_anom, na.rm = TRUE)
+    post_baseline <- rep(TRUE, nrow(maxima_df))
+  }
+
+  is_breaking   <- post_baseline & (maxima_df$annual_max_anom > baseline_max)
+  is_shattering <- post_baseline & (maxima_df$annual_max_anom > rl_rs_thresh)
 
   classification <- dplyr::case_when(
     is_shattering ~ "record_shattering",
@@ -142,7 +173,7 @@ classify_record_shattering <- function(maxima_df, gev_classification = "stationa
     season_year = maxima_df$season_year,
     annual_max_anom = maxima_df$annual_max_anom,
     rl_10 = rl_10,
-    rl_1000_ns = rl_1000_ns,
+    rl_rs = rl_rs_thresh,
     is_breaking = is_breaking,
     is_shattering = is_shattering,
     classification = classification
@@ -157,7 +188,10 @@ classify_record_shattering <- function(maxima_df, gev_classification = "stationa
 #' written as a sensitivity table.
 run_eva_all <- function(series_data, baseline_period,
                         return_periods = c(10, 50, 100, 500, 1000),
-                        rs_classification = "stationary") {
+                        rs_classification = "stationary",
+                        rs_return_period = 100,
+                        rs_tail = "Gumbel",
+                        rs_classify_bound = "upper_ci") {
   alt_classification <- if (rs_classification == "stationary") "non_stationary" else "stationary"
 
   combos <- expand.grid(series_id = names(series_data),
@@ -188,7 +222,10 @@ run_eva_all <- function(series_data, baseline_period,
 
     cl <- classify_record_shattering(maxima,
                                      gev_classification = rs_classification,
-                                     baseline_period = baseline_period)
+                                     rs_return_period = rs_return_period,
+                                     baseline_period = baseline_period,
+                                     tail = rs_tail,
+                                     classify_bound = rs_classify_bound)
     if (nrow(cl) > 0L) {
       cl$series_id <- sid; cl$season <- ssn
       cl$gev_mode <- rs_classification
@@ -197,7 +234,10 @@ run_eva_all <- function(series_data, baseline_period,
 
     cl_alt <- classify_record_shattering(maxima,
                                           gev_classification = alt_classification,
-                                          baseline_period = baseline_period)
+                                          rs_return_period = rs_return_period,
+                                          baseline_period = baseline_period,
+                                          tail = rs_tail,
+                                          classify_bound = rs_classify_bound)
     if (nrow(cl_alt) > 0L) {
       cl_alt$series_id <- sid; cl_alt$season <- ssn
       cl_alt$gev_mode <- alt_classification

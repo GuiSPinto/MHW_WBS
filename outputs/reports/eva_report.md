@@ -1,15 +1,15 @@
 # Extreme Value Analysis Report
 
-**Generated:** 2026-07-23 13:29:42 CEST
+**Generated:** 2026-07-23 15:31:42 CEST
 
 ## 1. Return levels (stationary GEV, °C anomaly)
 
 | Series | Season | RP=10 | RP=100 | RP=1000 |
 |---|---|---|---|---|
-| sd22_bottom | DJF | 2.07 | 3.14 | 4.03 |
-| sd22_surface | DJF | 3.61 | 4.55 | 5.00 |
-| sd24_bottom | DJF | 2.34 | 3.41 | 4.12 |
-| sd24_surface | DJF | 2.82 | 3.95 | 4.67 |
+| sd22_bottom | DJF | 2.02 | 3.00 | 3.76 |
+| sd22_surface | DJF | 3.61 | 4.56 | 5.01 |
+| sd24_bottom | DJF | 2.32 | 3.36 | 4.06 |
+| sd24_surface | DJF | 2.82 | 3.96 | 4.68 |
 | sd22_bottom | JJA | 1.91 | 3.12 | 4.39 |
 | sd22_surface | JJA | 4.62 | 6.06 | 6.95 |
 | sd24_bottom | JJA | 2.41 | 2.98 | 3.21 |
@@ -27,10 +27,10 @@
 
 | Series | Season | μ slope | LRT p | AIC stat | AIC ns |
 |---|---|---|---|---|---|
-| sd22_surface | DJF | 0.0345 | 0.000 | -230.4 | -189.8 |
-| sd22_bottom | DJF | 0.0203 | 0.000 | -145.6 | -105.2 |
-| sd24_surface | DJF | 0.0285 | 0.000 | -205.7 | -167.6 |
-| sd24_bottom | DJF | 0.0262 | 0.000 | -183.9 | -139.6 |
+| sd22_surface | DJF | 0.0353 | 0.000 | -224.9 | -185.8 |
+| sd22_bottom | DJF | 0.0198 | 0.000 | -138.0 | -99.2 |
+| sd24_surface | DJF | 0.0290 | 0.000 | -200.5 | -164.7 |
+| sd24_bottom | DJF | 0.0256 | 0.000 | -176.6 | -136.9 |
 | sd22_surface | MAM | 0.0433 | 0.000 | -255.7 | -210.6 |
 | sd22_bottom | MAM | 0.0152 | 0.000 | -131.8 | -103.3 |
 | sd24_surface | MAM | 0.0415 | 0.000 | -263.1 | -220.5 |
@@ -48,22 +48,22 @@
 
 | Series | Season | N record-shattering | N record-breaking |
 |---|---|---|---|
-| sd22_bottom | DJF | 9 | 6 |
-| sd22_surface | DJF | 7 | 7 |
-| sd24_bottom | DJF | 2 | 8 |
+| sd22_bottom | DJF | 6 | 13 |
+| sd22_surface | DJF | 0 | 8 |
+| sd24_bottom | DJF | 3 | 10 |
 | sd24_surface | DJF | 3 | 8 |
-| sd22_bottom | JJA | 0 | 10 |
+| sd22_bottom | JJA | 6 | 8 |
 | sd22_surface | JJA | 0 | 4 |
-| sd24_bottom | JJA | 0 | 5 |
-| sd24_surface | JJA | 5 | 7 |
-| sd22_bottom | MAM | 0 | 8 |
-| sd22_surface | MAM | 13 | 6 |
-| sd24_bottom | MAM | 1 | 10 |
-| sd24_surface | MAM | 13 | 5 |
-| sd22_bottom | SON | 6 | 10 |
-| sd22_surface | SON | 0 | 4 |
-| sd24_bottom | SON | 0 | 3 |
-| sd24_surface | SON | 1 | 5 |
+| sd24_bottom | JJA | 0 | 3 |
+| sd24_surface | JJA | 1 | 10 |
+| sd22_bottom | MAM | 0 | 11 |
+| sd22_surface | MAM | 3 | 17 |
+| sd24_bottom | MAM | 2 | 8 |
+| sd24_surface | MAM | 5 | 16 |
+| sd22_bottom | SON | 4 | 8 |
+| sd22_surface | SON | 0 | 2 |
+| sd24_bottom | SON | 0 | 0 |
+| sd24_surface | SON | 0 | 4 |
 
 **Note:** Non-stationary classification raises the 1000-yr return level over
 time, so post-trend extremes are evaluated against an elevated threshold.

@@ -546,7 +546,10 @@ list(
     run_eva_all(series_data_list,
                 baseline_period = parameters$baselines$primary,
                 return_periods = parameters$eva$return_periods,
-                rs_classification = parameters$eva$classification)
+                rs_classification = parameters$eva$classification,
+                rs_return_period = parameters$eva$rs_return_period,
+                rs_tail = parameters$eva$rs_tail,
+                rs_classify_bound = parameters$eva$rs_classify_bound)
   ),
   tar_target(
     eva_csvs,
