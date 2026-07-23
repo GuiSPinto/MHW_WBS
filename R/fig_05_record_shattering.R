@@ -11,7 +11,7 @@ build_fig_05 <- function() {
 
   cls <- cls |> dplyr::mutate(series_label = SERIES_LABELS[series_id])
 
-  pa <- ggplot(cls, aes(x = season_year, y = season,
+  pa <- ggplot(cls, aes(x = season_year, y = factor(season, levels = rev(SEASON_LEVELS)),
                           fill = factor(classification,
                                          levels = c("normal", "elevated",
                                                     "record_breaking", "record_shattering")))) +
@@ -29,7 +29,7 @@ build_fig_05 <- function() {
 
   ns <- ns |> dplyr::mutate(series_label = SERIES_LABELS[series_id],
                               significant = .data$p_lrt < 0.05)
-  pb <- ggplot(ns, aes(x = season, y = mu_slope, fill = significant)) +
+  pb <- ggplot(ns, aes(x = factor(season, levels = SEASON_LEVELS), y = mu_slope, fill = significant)) +
     geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50", linewidth = 0.3) +
     geom_col(width = 0.6) +
     scale_fill_manual(values = c(`TRUE` = "#d62728", `FALSE` = "grey80"),
@@ -66,7 +66,7 @@ build_fig_05 <- function() {
     dplyr::filter(is_shattering) |>
     dplyr::count(series_id, season) |>
     dplyr::mutate(series_label = SERIES_LABELS[series_id]) |>
-    ggplot(aes(x = season, y = factor(series_label, levels = SERIES_LABELS), fill = n)) +
+    ggplot(aes(x = factor(season, levels = SEASON_LEVELS), y = factor(series_label, levels = SERIES_LABELS), fill = n)) +
     geom_tile(colour = "white", linewidth = 0.5) +
     geom_text(aes(label = n), colour = "white", fontface = "bold", size = 2.4) +
     scale_fill_gradient(low = "#fdd49e", high = "#b30000", name = "N", na.value = "grey90",

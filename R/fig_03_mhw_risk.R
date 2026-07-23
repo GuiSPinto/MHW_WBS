@@ -55,7 +55,8 @@ build_fig_03 <- function() {
 
   pd <- rl |>
     dplyr::mutate(series_label = SERIES_LABELS[series_id]) |>
-    ggplot(aes(x = return_period, y = return_level, colour = season)) +
+    ggplot(aes(x = return_period, y = return_level,
+               colour = factor(season, levels = SEASON_LEVELS))) +
     geom_line(linewidth = 0.6) +
     geom_point(size = 1.2) +
     scale_x_log10() +

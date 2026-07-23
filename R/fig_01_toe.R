@@ -16,7 +16,8 @@ build_fig_01 <- function() {
   seasonal <- readr::read_csv(here("outputs", "tables", "seasonal_means.csv"),
                                show_col_types = FALSE)
 
-  pa <- ggplot(toe_pri, aes(x = season, y = factor(series_id, levels = names(SERIES_LABELS)),
+  pa <- ggplot(toe_pri, aes(x = factor(season, levels = SEASON_LEVELS),
+                              y = factor(series_id, levels = names(SERIES_LABELS)),
                               fill = toe_year)) +
     geom_tile(colour = "white", linewidth = 0.5) +
     geom_text(aes(label = ifelse(is.na(toe_year), "n.e.", as.character(toe_year))),
@@ -56,7 +57,7 @@ build_fig_01 <- function() {
     ncc_theme()
 
   pc <- toe_pri |>
-    ggplot(aes(x = season, y = snr, fill = series_id)) +
+    ggplot(aes(x = factor(season, levels = SEASON_LEVELS), y = snr, fill = series_id)) +
     geom_col(position = position_dodge(width = 0.8), width = 0.7) +
     geom_hline(yintercept = 2, linetype = "dashed", colour = "grey40", linewidth = 0.3) +
     scale_fill_manual(values = SERIES_COLOURS, labels = SERIES_LABELS, name = NULL) +
@@ -65,7 +66,8 @@ build_fig_01 <- function() {
 
   combined <- dplyr::bind_rows(toe_pri, toe_rec, toe_wmo) |>
     dplyr::filter(!is.na(toe_year))
-  pd <- ggplot(combined, aes(x = baseline, y = toe_year, colour = season)) +
+  pd <- ggplot(combined, aes(x = baseline, y = toe_year,
+                             colour = factor(season, levels = SEASON_LEVELS))) +
     geom_jitter(width = 0.15, size = 1.2, alpha = 0.85) +
     scale_colour_manual(values = SEASON_COLOURS, name = NULL) +
     facet_wrap(~ factor(series_id, levels = names(SERIES_LABELS)),

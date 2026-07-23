@@ -25,7 +25,8 @@ build_fig_02 <- function() {
 
   pb <- dlm_seas |>
     dplyr::mutate(series_label = SERIES_LABELS[series_id]) |>
-    ggplot(aes(x = season, y = factor(series_label, levels = SERIES_LABELS),
+    ggplot(aes(x = factor(season, levels = SEASON_LEVELS),
+               y = factor(series_label, levels = SERIES_LABELS),
                fill = gamma)) +
     geom_tile(colour = "white", linewidth = 0.4) +
     scale_fill_gradient2(low = "#3b4cc0", mid = "white", high = "#b40426",

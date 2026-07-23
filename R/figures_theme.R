@@ -30,6 +30,9 @@ SERIES_COLOURS <- c(
 
 SEASON_COLOURS <- c(DJF = "#1f77b4", MAM = "#2ca02c", JJA = "#d62728", SON = "#ff7f0e")
 
+# Canonical meteorological season order for all axes, facets and legends.
+SEASON_LEVELS <- c("DJF", "MAM", "JJA", "SON")
+
 #' Save a ggplot at NCC spec (PDF + 600 dpi PNG, fixed dimensions in mm).
 save_ncc_figure <- function(plot, basename, width_mm = 183, height_mm = 130) {
   for (ext in c("pdf", "png")) {
