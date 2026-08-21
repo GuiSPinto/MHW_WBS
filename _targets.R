@@ -32,9 +32,11 @@ source("R/fig_05_record_shattering.R")
 source("R/inject_numbers.R")
 
 # --- Sources --------------------------------------------------------------
-# Authoritative source paths (identified during Task 7 audit).
-SRC_TEMP <- "C:/Users/ly60anep/Documents/SpaceParty/MHW_phaseII/MHW_Github/MHW_WBS/final_analyses/consolidated_optimal_fingerprinting_temperature/mhw_temp_climate_att_analysis_daily.csv"
-SRC_DRIVERS <- "C:/Users/ly60anep/Documents/SpaceParty/MHW_phaseII/MHW_Github/MHW_WBS/final_analyses/consolidated_optimal_fingerprinting_temperature/ClimateDrivers_GMST_AMO_NAO_1950_2024_long_CLEAN.csv"
+# Authoritative source paths (identified during Task 7 audit). Relative to
+# the repo root via here::here() so this resolves on any machine that has
+# cloned the repo, rather than one machine's absolute path.
+SRC_TEMP <- here::here("final_analyses", "consolidated_optimal_fingerprinting_temperature", "mhw_temp_climate_att_analysis_daily.csv")
+SRC_DRIVERS <- here::here("final_analyses", "consolidated_optimal_fingerprinting_temperature", "ClimateDrivers_GMST_AMO_NAO_1950_2024_long_CLEAN.csv")
 
 list(
   # --- Config -------------------------------------------------------------

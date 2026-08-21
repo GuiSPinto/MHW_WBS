@@ -8,7 +8,8 @@ Target journal: *Nature Climate Change*. Lead author: Gui. Senior author: Christ
 ## Quick start
 
 ```bash
-cd /Users/christianmollmann/Documents/Papers/Gui/final_analyses/ncc_pipeline
+git clone <repo-url> ncc_pipeline
+cd ncc_pipeline
 R -e "renv::restore()"
 R -e "targets::tar_make()"
 ```
