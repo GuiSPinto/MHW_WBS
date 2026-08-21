@@ -1,7 +1,15 @@
 baselines:
   primary: [1950, 1985]
-  recent: [1986, 2010]
+  conservative: [1950, 1980]
+  recent: [1986, 2010]        # not a ToE reference (postdates the 1988 regime shift); used for the
+                               # MHW detection climatology and the shifting-baseline diagnostic only
   wmo: [1961, 1990]
+  length_sensitivity:          # fixed end year 1985, varying start (baseline-length effect on sigma)
+    - [1950, 1985]  # 36 yr
+    - [1956, 1985]  # 30 yr
+    - [1966, 1985]  # 20 yr
+  endyear_sweep_start: 1975
+  endyear_sweep_end: 1995
 
 toe:
   lowess_f: 0.15

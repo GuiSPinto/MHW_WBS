@@ -9,8 +9,16 @@ build_submission_package <- function(out_dir = here::here("submission")) {
   fs::dir_create(file.path(out_dir, "supplementary_tables"))
   fs::dir_create(file.path(out_dir, "audit_trail"))
 
-  fs::file_copy(here::here("manuscript", "draft.md"),
-                 file.path(out_dir, "main_text.md"), overwrite = TRUE)
+  # main_text.md is frozen at build time, but its image links (copied verbatim from
+  # draft.md as "../outputs/figures/main/<file>") resolve identically from submission/
+  # and from manuscript/ - both are one level below the repo root. Left unrewritten,
+  # a frozen package silently displays whatever is CURRENTLY in outputs/figures/main/
+  # rather than the figures/ copy frozen alongside it, so a reviewer opening this
+  # package after a later pipeline run sees the old frozen text next to new figures.
+  # Rewrite the links to point at the local figures/ copy so the package is self-contained.
+  draft_lines <- readLines(here::here("manuscript", "draft.md"))
+  draft_lines <- gsub("\\]\\(\\.\\./outputs/figures/main/", "](figures/", draft_lines)
+  writeLines(draft_lines, file.path(out_dir, "main_text.md"))
   fs::file_copy(here::here("manuscript", "cover_letter.md"),
                  file.path(out_dir, "cover_letter.md"), overwrite = TRUE)
 

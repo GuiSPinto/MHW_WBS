@@ -35,4 +35,20 @@ test_that("fit_dlm_with_lag_search picks best lag in synthetic case", {
   res <- fit_dlm_with_lag_search(y_df, x_df, 0:5)
   expect_true(res$best_lag >= 1L && res$best_lag <= 3L)
   expect_true(res$gamma > 0)
+  expect_true(is.finite(res$q_over_h))
+})
+
+test_that("run_dlm_seasonal_fixed_lag uses the specified lag, not a searched one", {
+  set.seed(8)
+  yrs <- 1950:2024
+  seasonal_temp <- tibble::tibble(
+    series_id = "s1", season = "JJA", season_year = yrs,
+    mean_temp_c = 5 + rnorm(75, sd = 0.5)
+  )
+  seasonal_drivers <- list(NAO = tibble::tibble(season_year = yrs, season = "JJA", value = rnorm(75)))
+  out <- run_dlm_seasonal_fixed_lag(seasonal_temp, seasonal_drivers, fixed_lags = list(NAO = 1))
+  jja_row <- out |> dplyr::filter(series_id == "s1", season == "JJA")
+  expect_equal(nrow(jja_row), 1L)
+  expect_equal(jja_row$fixed_lag, 1L)
+  expect_true(is.finite(jja_row$gamma))
 })

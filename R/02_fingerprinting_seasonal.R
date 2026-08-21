@@ -1,6 +1,8 @@
 library(tidyverse)
 library(KFAS)
 
+`%||%` <- function(a, b) if (is.null(a)) b else a
+
 #' Compute seasonal mean of a monthly driver index.
 #' DJF includes Dec → next year (consistent with seasonal_means.R).
 seasonal_driver_means <- function(driver_df) {
@@ -55,13 +57,17 @@ fit_dlm_with_lag_search <- function(y_df, x_df_seasonal, lag_grid) {
         ci_lower = res$ci_lower,
         ci_upper = res$ci_upper,
         rmse = rmse,
-        n = nrow(j)
+        n = nrow(j),
+        q_level = res$q_level %||% NA_real_,
+        h_obs = res$h_obs %||% NA_real_,
+        q_over_h = res$q_over_h %||% NA_real_
       )
     }
   }
   if (is.infinite(best$rmse)) return(list(best_lag = NA_integer_, gamma = NA_real_,
                                            ci_lower = NA, ci_upper = NA,
-                                           rmse = NA, n = 0L))
+                                           rmse = NA, n = 0L,
+                                           q_level = NA_real_, h_obs = NA_real_, q_over_h = NA_real_))
   best
 }
 
@@ -86,6 +92,47 @@ run_dlm_seasonal_all <- function(seasonal_temp_table, seasonal_drivers, lag_grid
       best_lag = res$best_lag,
       gamma = res$gamma, ci_lower = res$ci_lower, ci_upper = res$ci_upper,
       rmse = res$rmse, n_obs = res$n,
+      detected = !is.na(res$ci_lower) & res$ci_lower > 0,
+      q_level = res$q_level, h_obs = res$h_obs, q_over_h = res$q_over_h
+    )
+  })
+}
+
+#' Run the seasonal DLM at a FIXED lag per driver rather than searching a
+#' grid (reviewer Stage 2, Task 2.8): data-adaptive lag selection with no
+#' correction inflates gamma and detection rates, since the lag minimising
+#' in-sample RMSE is chosen from up to 3 (NAO) x 6 (AMO) candidates per
+#' (series x season). `fixed_lags` is a named list, e.g.
+#' `list(NAO = 1, AMO = 3)` (physically motivated: NAO's atmospheric
+#' influence on sea temperature is closer to immediate, AMO's basin-scale
+#' thermal inertia acts over a few years).
+run_dlm_seasonal_fixed_lag <- function(seasonal_temp_table, seasonal_drivers, fixed_lags) {
+  combos <- expand.grid(
+    series_id = unique(seasonal_temp_table$series_id),
+    season = c("DJF", "MAM", "JJA", "SON"),
+    driver = names(fixed_lags),
+    stringsAsFactors = FALSE
+  )
+  purrr::pmap_dfr(combos, function(series_id, season, driver) {
+    y_df <- seasonal_temp_table |>
+      dplyr::filter(.data$series_id == !!series_id, .data$season == !!season) |>
+      dplyr::transmute(.data$season_year, .data$mean_temp_c)
+    x_df <- seasonal_drivers[[driver]] |>
+      dplyr::filter(.data$season == !!season) |>
+      dplyr::transmute(.data$season_year, .data$value)
+    x_shifted <- apply_lag(x_df, fixed_lags[[driver]])
+    j <- dplyr::inner_join(y_df, x_shifted, by = "season_year")
+    res <- if (nrow(j) < 15) {
+      list(gamma = NA_real_, ci_lower = NA_real_, ci_upper = NA_real_)
+    } else {
+      tryCatch(dlm_one_driver(j$mean_temp_c, j$value),
+               error = function(e) list(gamma = NA_real_, ci_lower = NA_real_, ci_upper = NA_real_))
+    }
+    tibble::tibble(
+      series_id = series_id, season = season, driver = driver,
+      fixed_lag = fixed_lags[[driver]],
+      gamma = res$gamma, ci_lower = res$ci_lower, ci_upper = res$ci_upper,
+      n_obs = nrow(j),
       detected = !is.na(res$ci_lower) & res$ci_lower > 0
     )
   })

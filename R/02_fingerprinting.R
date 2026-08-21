@@ -72,6 +72,12 @@ proxy_of <- function(years, values, df_spline = NULL, block_len = 4,
 #' DLM scaling factor for one driver via KFAS state-space model.
 #' KFAS formula DSL requires SSMtrend/SSMregression accessed without namespace
 #' prefix (parser limitation), so we evaluate with the package attached.
+#' `Q = 0` on the regression term (time-invariant gamma) and `Q = NA` on the
+#' level (freely estimated) are both choices with consequences the reviewer
+#' asked to be reported (Stage 2, 2.9): also returns the fitted level
+#' variance Q and observation variance H, and their ratio, since the split
+#' between gamma*driver and the random-walk level is governed by this ratio
+#' and it was previously never surfaced.
 dlm_one_driver <- function(y, x) {
   requireNamespace("KFAS", quietly = TRUE)
   ok <- is.finite(y) & is.finite(x)
@@ -88,12 +94,81 @@ dlm_one_driver <- function(y, x) {
   V_t <- kfs$V[coef_idx, coef_idx, ]
   gamma <- gamma_t[length(gamma_t)]
   se    <- sqrt(V_t[length(V_t)])
+
+  level_idx <- which(rownames(fit$model$T) == "level")
+  q_level <- if (length(level_idx) == 1) fit$model$Q[level_idx, level_idx, 1] else NA_real_
+  h_obs <- fit$model$H[1, 1, 1]
+
+  list(
+    gamma = as.numeric(gamma),
+    ci_lower = as.numeric(gamma - 1.645 * se),
+    ci_upper = as.numeric(gamma + 1.645 * se),
+    se = as.numeric(se),
+    q_level = as.numeric(q_level),
+    h_obs = as.numeric(h_obs),
+    q_over_h = as.numeric(q_level / h_obs)
+  )
+}
+
+#' DLM without the latent level (reviewer Stage 2, 2.9 sensitivity): a plain
+#' regression on the driver plus observation noise, no random-walk term to
+#' absorb confounded slow trends. If gamma barely moves relative to the
+#' headline, the random-walk level and the driver are not strongly
+#' collinear; if it moves a lot, they are, and the headline gamma should be
+#' read as conditional on that separation being trustworthy.
+dlm_one_driver_no_level <- function(y, x) {
+  requireNamespace("KFAS", quietly = TRUE)
+  ok <- is.finite(y) & is.finite(x)
+  y2 <- y; y2[!ok] <- NA
+  x2 <- x; x2[!ok] <- 0
+  fit <- tryCatch(
+    KFAS::SSModel(y2 ~ SSMregression(~ x2, Q = 0), H = NA),
+    error = function(e) NULL
+  )
+  if (is.null(fit)) return(list(gamma = NA_real_, ci_lower = NA, ci_upper = NA))
+  init <- log(stats::var(y2, na.rm = TRUE) + 1e-6)
+  fit <- tryCatch(
+    KFAS::fitSSM(fit, inits = init, method = "BFGS"),
+    error = function(e) NULL
+  )
+  if (is.null(fit)) return(list(gamma = NA_real_, ci_lower = NA, ci_upper = NA))
+  kfs <- KFAS::KFS(fit$model, smoothing = c("state"))
+  coef_idx <- which(colnames(kfs$alphahat) == "x2")
+  if (length(coef_idx) == 0) return(list(gamma = NA_real_, ci_lower = NA, ci_upper = NA))
+  gamma_t <- kfs$alphahat[, coef_idx]
+  V_t <- kfs$V[coef_idx, coef_idx, ]
+  gamma <- gamma_t[length(gamma_t)]
+  se <- sqrt(V_t[length(V_t)])
   list(
     gamma = as.numeric(gamma),
     ci_lower = as.numeric(gamma - 1.645 * se),
     ci_upper = as.numeric(gamma + 1.645 * se),
     se = as.numeric(se)
   )
+}
+
+#' DLM with the level's Q FIXED at `q_over_h * H` rather than estimated by
+#' ML (reviewer Stage 2, 2.9 sensitivity): `h_obs` is normally taken from the
+#' headline fit (`dlm_one_driver()`'s `h_obs`) so the grid varies only the
+#' level/noise split, not the overall noise scale. No further optimisation
+#' is needed - both variances are fixed, so this is exact Kalman smoothing
+#' at a specified operating point rather than a fit.
+dlm_one_driver_fixed_qr <- function(y, x, q_over_h, h_obs) {
+  requireNamespace("KFAS", quietly = TRUE)
+  ok <- is.finite(y) & is.finite(x)
+  y2 <- y; y2[!ok] <- NA
+  x2 <- x; x2[!ok] <- 0
+  q_fixed <- q_over_h * h_obs
+  model <- tryCatch(
+    KFAS::SSModel(y2 ~ SSMtrend(1, Q = q_fixed) + SSMregression(~ x2, Q = 0), H = h_obs),
+    error = function(e) NULL
+  )
+  if (is.null(model)) return(list(gamma = NA_real_))
+  kfs <- KFAS::KFS(model, smoothing = c("state"))
+  coef_idx <- which(colnames(kfs$alphahat) == "x2")
+  if (length(coef_idx) == 0) return(list(gamma = NA_real_))
+  gamma_t <- kfs$alphahat[, coef_idx]
+  list(gamma = as.numeric(gamma_t[length(gamma_t)]))
 }
 
 #' Run DLM for all (series × driver) combinations on annual data.
@@ -114,6 +189,48 @@ run_dlm_all <- function(annual_temp_table, drivers) {
       detected = res$ci_lower > 0
     )
   })
+}
+
+#' DLM identifiability sensitivity on the annual series (reviewer Stage 2,
+#' 2.9): for each (series x driver), report the headline gamma alongside (i)
+#' gamma with no latent level at all, and (ii) gamma across a grid of FIXED
+#' Q/H ratios (rather than the ML-estimated Q), holding H at the headline's
+#' estimate so only the level/noise split varies. Large movement in gamma
+#' across this grid means the random-walk level and the driver are
+#' near-collinear over the 75-year record and the headline gamma should be
+#' read as conditional on the ML Q/H split being trustworthy.
+run_dlm_qr_sensitivity_all <- function(annual_temp_table, drivers,
+                                       q_over_h_grid = c(0.01, 0.1, 1, 10, 100)) {
+  combos <- expand.grid(
+    series_id = unique(annual_temp_table$series_id),
+    driver = names(drivers),
+    stringsAsFactors = FALSE
+  )
+  summary_rows <- list()
+  grid_rows_all <- list()
+  for (i in seq_len(nrow(combos))) {
+    series_id <- combos$series_id[i]; driver <- combos$driver[i]
+    sub <- annual_temp_table |> dplyr::filter(.data$series_id == !!series_id)
+    drv <- drivers[[driver]]
+    j <- dplyr::inner_join(sub, drv, by = "year")
+
+    headline <- dlm_one_driver(j$mean_temp_c, j$value)
+    no_level <- dlm_one_driver_no_level(j$mean_temp_c, j$value)
+
+    summary_rows[[length(summary_rows) + 1L]] <- tibble::tibble(
+      series_id = series_id, driver = driver,
+      gamma_headline = headline$gamma,
+      q_level = headline$q_level, h_obs = headline$h_obs, q_over_h_ml = headline$q_over_h,
+      gamma_no_level = no_level$gamma
+    )
+
+    grid_rows_all[[length(grid_rows_all) + 1L]] <- purrr::map_dfr(q_over_h_grid, function(r) {
+      g <- dlm_one_driver_fixed_qr(j$mean_temp_c, j$value, q_over_h = r, h_obs = headline$h_obs)
+      tibble::tibble(series_id = series_id, driver = driver,
+                     q_over_h_fixed = r, gamma_fixed_qr = g$gamma)
+    })
+  }
+  list(summary = dplyr::bind_rows(summary_rows), grid = dplyr::bind_rows(grid_rows_all))
 }
 
 #' Run TLS for all (series × driver) combinations.

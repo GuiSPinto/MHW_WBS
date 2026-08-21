@@ -47,8 +47,12 @@ build_fig_04 <- function() {
     labs(tag = "c", x = "E2 threshold (degC*days)", y = "FAR") +
     ncc_theme()
 
+  # reversed levels: a discrete ggplot y-axis places the first factor level
+  # at the bottom, so matching panel b/c's reading order (SD22 surface ->
+  # SD24 bottom, top-left to bottom-right) top-to-bottom here needs the
+  # reverse (reviewer Stage 3: "series ordering reversed vs 4b/4c").
   pd <- main |>
-    dplyr::mutate(series_label = factor(SERIES_LABELS[series_id], levels = SERIES_LABELS)) |>
+    dplyr::mutate(series_label = factor(SERIES_LABELS[series_id], levels = rev(SERIES_LABELS))) |>
     ggplot(aes(x = pr, y = series_label, colour = series_id)) +
     geom_vline(xintercept = 1, linetype = "dashed", colour = "grey50", linewidth = 0.3) +
     geom_errorbarh(aes(xmin = pr_ci_lower, xmax = pr_ci_upper),

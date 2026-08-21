@@ -23,6 +23,24 @@ test_that("build_counterfactual subtracts gamma * (driver - baseline_mean)", {
   expect_true(all(out$temp_c_cf == 7))
 })
 
+test_that("month_to_season assigns the four meteorological seasons correctly", {
+  dates <- as.Date(c("2020-01-15", "2020-04-15", "2020-07-15", "2020-10-15", "2020-12-15"))
+  expect_equal(month_to_season(dates), c("DJF", "MAM", "JJA", "SON", "DJF"))
+})
+
+test_that("build_counterfactual_seasonal applies the season-specific gamma, not a single scalar", {
+  obs <- tibble::tibble(date = as.Date(c("2020-01-15", "2020-07-15")),  # DJF, JJA
+                        temp_c = c(10, 10))
+  drv_daily <- tibble::tibble(date = obs$date, value = c(2, 2))
+  out <- build_counterfactual_seasonal(
+    obs, list(GMST = drv_daily),
+    gammas = list(GMST = c(DJF = 1.5, MAM = 0, JJA = 0.5, SON = 0)),
+    baseline_means = list(GMST = 0)
+  )
+  expect_equal(out$temp_c_cf[out$date == as.Date("2020-01-15")], 10 - 1.5 * 2)  # DJF gamma
+  expect_equal(out$temp_c_cf[out$date == as.Date("2020-07-15")], 10 - 0.5 * 2)  # JJA gamma
+})
+
 test_that("count_mhw_days_simple detects ≥5-day exceedances", {
   temp <- c(rep(20, 3), rep(30, 5), rep(20, 5))
   base <- rep(20, 100)

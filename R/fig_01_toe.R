@@ -7,14 +7,10 @@ build_fig_01 <- function() {
   toe_pri <- readr::read_csv(here("outputs", "tables", "toe_results_primary.csv"),
                               show_col_types = FALSE) |>
     dplyr::mutate(baseline = "1950-1985")
-  toe_rec <- readr::read_csv(here("outputs", "tables", "toe_results_recent.csv"),
-                               show_col_types = FALSE) |>
-    dplyr::mutate(baseline = "1986-2010")
-  toe_wmo  <- readr::read_csv(here("outputs", "tables", "toe_results_wmo.csv"),
-                               show_col_types = FALSE) |>
-    dplyr::mutate(baseline = "1961-1990")
   seasonal <- readr::read_csv(here("outputs", "tables", "seasonal_means.csv"),
                                show_col_types = FALSE)
+  toe_sweep <- readr::read_csv(here("outputs", "tables", "toe_endyear_sweep.csv"),
+                                show_col_types = FALSE)
 
   pa <- ggplot(toe_pri, aes(x = factor(season, levels = SEASON_LEVELS),
                               y = factor(series_id, levels = names(SERIES_LABELS)),
@@ -64,17 +60,30 @@ build_fig_01 <- function() {
     labs(tag = "c", x = NULL, y = "SNR (2015-2024)") +
     ncc_theme()
 
-  combined <- dplyr::bind_rows(toe_pri, toe_rec, toe_wmo) |>
-    dplyr::filter(!is.na(toe_year))
-  pd <- ggplot(combined, aes(x = baseline, y = toe_year,
-                             colour = factor(season, levels = SEASON_LEVELS))) +
-    geom_jitter(width = 0.15, size = 1.2, alpha = 0.85) +
+  # Panel d: ToE as a continuous function of the baseline end-year (start fixed at
+  # 1950), replacing the old three-discrete-baseline comparison. A line breaks where
+  # a combination is no longer emerged at that end-year; the annotation reports how
+  # many of the 16 series-season combinations are emerged at the sweep's extremes.
+  n_emerged_lo <- sum(!is.na(toe_sweep$toe_year[toe_sweep$baseline_end == min(toe_sweep$baseline_end)]))
+  n_emerged_hi <- sum(!is.na(toe_sweep$toe_year[toe_sweep$baseline_end == max(toe_sweep$baseline_end)]))
+  n_total_combos <- dplyr::n_distinct(toe_sweep$series_id, toe_sweep$season)
+
+  pd <- toe_sweep |>
+    dplyr::filter(!is.na(toe_year)) |>
+    ggplot(aes(x = baseline_end, y = toe_year,
+               colour = factor(season, levels = SEASON_LEVELS),
+               group = interaction(series_id, season))) +
+    geom_line(linewidth = 0.5, alpha = 0.85) +
+    geom_point(size = 0.8, alpha = 0.85) +
     scale_colour_manual(values = SEASON_COLOURS, name = NULL) +
     facet_wrap(~ factor(series_id, levels = names(SERIES_LABELS)),
                labeller = labeller(.default = function(x) SERIES_LABELS[x])) +
-    labs(tag = "d", x = NULL, y = "ToE year") +
+    labs(tag = "d", x = "Baseline end-year (start fixed at 1950)", y = "ToE year",
+         subtitle = sprintf("n emerged at end-year %d vs. %d: %d/%d vs. %d/%d",
+                             min(toe_sweep$baseline_end), max(toe_sweep$baseline_end),
+                             n_emerged_lo, n_total_combos, n_emerged_hi, n_total_combos)) +
     ncc_theme() +
-    theme(axis.text.x = element_text(angle = 30, hjust = 1))
+    theme(plot.subtitle = element_text(size = 6.5))
 
   fig <- (pa + pb) / (pc + pd) + plot_layout(heights = c(1, 1.2))
   save_ncc_figure(fig, "fig_01_toe", width_mm = 183, height_mm = 160)

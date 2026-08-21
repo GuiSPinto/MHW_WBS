@@ -15,6 +15,12 @@ mhw_pre_post_toe <- function(events, toe_year_per_series) {
     dplyr::summarise(
       n_events = dplyr::n(),
       mean_duration_days = mean(.data$duration, na.rm = TRUE),
+      # Duration is strongly right-skewed (a handful of long events dominate
+      # the mean and can shift it substantially between runs); report median
+      # and IQR alongside it (reviewer Stage 2, 2.10).
+      median_duration_days = stats::median(.data$duration, na.rm = TRUE),
+      duration_q25 = stats::quantile(.data$duration, 0.25, na.rm = TRUE, names = FALSE),
+      duration_q75 = stats::quantile(.data$duration, 0.75, na.rm = TRUE, names = FALSE),
       max_duration_days = max(.data$duration, na.rm = TRUE),
       mean_intensity_max = mean(.data$intensity_max, na.rm = TRUE),
       mean_intensity_mean = mean(.data$intensity_mean, na.rm = TRUE),
@@ -61,6 +67,10 @@ run_mhw_attribution_all <- function(events_per_series, toe_table) {
                                 n_years_post = 2024 - toe_y + 1)
     pre_dur  <- summ$mean_duration_days[summ$period == "pre"]
     post_dur <- summ$mean_duration_days[summ$period == "post"]
+    pre_med_dur  <- summ$median_duration_days[summ$period == "pre"]
+    post_med_dur <- summ$median_duration_days[summ$period == "post"]
+    pre_iqr  <- summ$duration_q75[summ$period == "pre"]  - summ$duration_q25[summ$period == "pre"]
+    post_iqr <- summ$duration_q75[summ$period == "post"] - summ$duration_q25[summ$period == "post"]
     pre_int  <- summ$mean_intensity_mean[summ$period == "pre"]
     post_int <- summ$mean_intensity_mean[summ$period == "post"]
     pre_cum  <- summ$mean_intensity_cumulative[summ$period == "pre"]
@@ -79,6 +89,12 @@ run_mhw_attribution_all <- function(events_per_series, toe_table) {
       mean_duration_post = post_dur %||% NA_real_,
       duration_change_pct = if (length(pre_dur) > 0 && length(post_dur) > 0)
         100 * (post_dur / pre_dur - 1) else NA_real_,
+      median_duration_pre = pre_med_dur %||% NA_real_,
+      median_duration_post = post_med_dur %||% NA_real_,
+      median_duration_change_pct = if (length(pre_med_dur) > 0 && length(post_med_dur) > 0 && pre_med_dur > 0)
+        100 * (post_med_dur / pre_med_dur - 1) else NA_real_,
+      duration_iqr_pre = pre_iqr %||% NA_real_,
+      duration_iqr_post = post_iqr %||% NA_real_,
       mean_intensity_pre = pre_int %||% NA_real_,
       mean_intensity_post = post_int %||% NA_real_,
       mean_cumulative_intensity_pre = pre_cum %||% NA_real_,

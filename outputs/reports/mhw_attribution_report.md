@@ -1,6 +1,6 @@
 # MHW Attribution Report (pre/post-ToE)
 
-**Generated:** 2026-07-23 13:29:44 CEST
+**Generated:** 2026-08-20 17:22:15 CEST
 
 Per-series risk ratio + duration change comparing MHW events before vs after
 the median ToE year for that series.

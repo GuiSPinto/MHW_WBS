@@ -15,7 +15,10 @@ monthly_to_daily <- function(driver_df, start_date, end_date) {
   daily
 }
 
-#' Build counterfactual daily temperature.
+#' Build counterfactual daily temperature. `gammas[[driver]]` is a single
+#' scalar per driver, applied uniformly to every day of the year - the
+#' original (pre-review) design. Kept for the sensitivity comparison against
+#' `build_counterfactual_seasonal()` below; no longer the headline.
 build_counterfactual <- function(obs_df, drivers, gammas, baseline_means) {
   stopifnot(all(names(gammas) %in% names(drivers)))
   out <- obs_df
@@ -25,6 +28,41 @@ build_counterfactual <- function(obs_df, drivers, gammas, baseline_means) {
     j <- dplyr::left_join(out[, c("date")], drv_daily, by = "date")
     drv_centred <- j$value
     out$temp_c_cf <- out$temp_c_cf - gammas[[drv]] * (drv_centred - baseline_means[[drv]])
+  }
+  out
+}
+
+#' Map calendar dates to meteorological season (DJF/MAM/JJA/SON). Only used
+#' to pick which per-season gamma applies to a given day - unlike the
+#' season_year convention used elsewhere in this pipeline for winter
+#' attribution, no Dec-to-next-year shift is needed here.
+month_to_season <- function(dates) {
+  m <- lubridate::month(dates)
+  dplyr::case_when(
+    m %in% c(12L, 1L, 2L) ~ "DJF",
+    m %in% c(3L, 4L, 5L)  ~ "MAM",
+    m %in% c(6L, 7L, 8L)  ~ "JJA",
+    m %in% c(9L, 10L, 11L) ~ "SON"
+  )
+}
+
+#' Build counterfactual daily temperature using season-specific gamma
+#' (reviewer Stage 2, 2.7 - the new headline): applies the (driver x season)
+#' DLM coefficient to the days of that season, rather than a single
+#' series-wide median gamma applied uniformly across the year. `gammas` is a
+#' named list of drivers, each a named vector of per-season gamma (names
+#' DJF/MAM/JJA/SON).
+build_counterfactual_seasonal <- function(obs_df, drivers, gammas, baseline_means) {
+  stopifnot(all(names(gammas) %in% names(drivers)))
+  out <- obs_df
+  out$temp_c_cf <- out$temp_c
+  season <- month_to_season(out$date)
+  for (drv in names(gammas)) {
+    drv_daily <- drivers[[drv]]
+    j <- dplyr::left_join(out[, c("date")], drv_daily, by = "date")
+    drv_centred <- j$value
+    gamma_by_day <- gammas[[drv]][season]
+    out$temp_c_cf <- out$temp_c_cf - unname(gamma_by_day) * (drv_centred - baseline_means[[drv]])
   }
   out
 }

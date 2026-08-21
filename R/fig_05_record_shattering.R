@@ -27,16 +27,21 @@ build_fig_05 <- function() {
     ncc_theme() +
     theme(legend.position = "right")
 
+  # Fill recoded to the AIC comparison (reviewer Stage 3, linked to 2.4):
+  # the LRT is significant (p<0.05) in all 16 combinations, so a
+  # significant/n.s. fill was a single uninformative colour throughout. AIC
+  # disagrees with the LRT in all 16 (prefers the simpler stationary model)
+  # but by a varying margin (10-45 AIC units) - that margin is the
+  # informative quantity, so fill encodes it continuously instead.
   ns <- ns |> dplyr::mutate(series_label = SERIES_LABELS[series_id],
-                              significant = .data$p_lrt < 0.05)
-  pb <- ggplot(ns, aes(x = factor(season, levels = SEASON_LEVELS), y = mu_slope, fill = significant)) +
+                              aic_gap = .data$aic_ns - .data$aic_stationary)
+  pb <- ggplot(ns, aes(x = factor(season, levels = SEASON_LEVELS), y = mu_slope, fill = aic_gap)) +
     geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50", linewidth = 0.3) +
     geom_col(width = 0.6) +
-    scale_fill_manual(values = c(`TRUE` = "#d62728", `FALSE` = "grey80"),
-                       labels = c(`TRUE` = "p<0.05", `FALSE` = "n.s."), name = NULL,
-                       na.value = "grey60") +
+    scale_fill_viridis_c(option = "magma", direction = -1, name = "AIC gap\n(non-stat − stat)") +
     facet_wrap(~ factor(series_label, levels = SERIES_LABELS), nrow = 2) +
-    labs(tag = "b", x = NULL, y = "Non-stat GEV mu slope") +
+    labs(tag = "b", x = NULL, y = "Non-stat GEV mu slope",
+         subtitle = "16/16: LRT p<0.05, AIC favours stationary") +
     ncc_theme() +
     theme(axis.text.x = element_text(angle = 45, hjust = 1),
           panel.spacing.x = grid::unit(3, "mm"))
@@ -62,15 +67,24 @@ build_fig_05 <- function() {
                             toupper(sub("_", " ", pc_series)), pc_season, rs_label)) +
     ncc_theme()
 
-  pd <- cls |>
+  # Complete (series x season) grid with explicit zeros (reviewer Stage 3):
+  # counting only combinations with >=1 shattering event left the other 7 of
+  # 16 combinations absent from the data entirely, rendering as blank tiles
+  # rather than visible zeros.
+  all_combos <- tidyr::expand_grid(series_id = names(SERIES_LABELS), season = SEASON_LEVELS)
+  shatter_counts <- cls |>
     dplyr::filter(is_shattering) |>
-    dplyr::count(series_id, season) |>
-    dplyr::mutate(series_label = SERIES_LABELS[series_id]) |>
+    dplyr::count(series_id, season)
+  pd <- all_combos |>
+    dplyr::left_join(shatter_counts, by = c("series_id", "season")) |>
+    dplyr::mutate(n = tidyr::replace_na(n, 0L),
+                  series_label = SERIES_LABELS[series_id]) |>
     ggplot(aes(x = factor(season, levels = SEASON_LEVELS), y = factor(series_label, levels = SERIES_LABELS), fill = n)) +
     geom_tile(colour = "white", linewidth = 0.5) +
-    geom_text(aes(label = n), colour = "white", fontface = "bold", size = 2.4) +
-    scale_fill_gradient(low = "#fdd49e", high = "#b30000", name = "N", na.value = "grey90",
+    geom_text(aes(label = n, colour = n == 0), fontface = "bold", size = 2.4, show.legend = FALSE) +
+    scale_fill_gradient(low = "#fdd49e", high = "#b30000", name = "N",
                         breaks = scales::breaks_width(2)) +
+    scale_colour_manual(values = c(`TRUE` = "grey40", `FALSE` = "white"), guide = "none") +
     labs(tag = "d", x = NULL, y = NULL) +
     ncc_theme()
 

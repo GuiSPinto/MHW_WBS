@@ -1,6 +1,6 @@
 # Event Attribution Report
 
-**Generated:** 2026-07-23 14:50:33 CEST
+**Generated:** 2026-08-20 16:17:54 CEST
 
 Method: GAM with smooth s(year, k=8), REML; de-forced residuals + early-period
 (1982–2000) mean as counterfactual; bootstrap (n=5000) PR/FAR with

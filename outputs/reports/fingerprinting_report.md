@@ -1,6 +1,6 @@
 # Fingerprinting Report
 
-**Generated:** 2026-07-23 13:29:51 CEST
+**Generated:** 2026-08-20 17:14:49 CEST
 
 ## ⚠ Headline numbers diverge from `paper_outline.md`
 
@@ -142,10 +142,10 @@ MHW detection: simple ≥90th percentile of baseline (1950–1985), ≥5 days.
 
 | Series | Total attributable post-2010 | Avg per year |
 |---|---|---|
-| sd22_bottom | 573 | 38.2 |
-| sd22_surface | 552 | 36.8 |
-| sd24_bottom | 723 | 48.2 |
-| sd24_surface | 557 | 37.1 |
+| sd22_bottom | 494 | 32.9 |
+| sd22_surface | 505 | 33.7 |
+| sd24_bottom | 694 | 46.3 |
+| sd24_surface | 556 | 37.1 |
 
 ## 6. Outline comparison (NOT ground truth — for narrative-update reference)
 
