@@ -1045,9 +1045,13 @@ list(
       updates[["eva.return_levels.n_maxima_min"]] <- min(eva_result$return_levels |>
         dplyr::distinct(.data$series_id, .data$season, .data$return_period) |> nrow(), na.rm = TRUE)
 
-      n_ns_worse_aic <- sum(eva_result$nonstationary$aic_ns > eva_result$nonstationary$aic_stationary, na.rm = TRUE)
+      n_ns_better_aic <- sum(eva_result$nonstationary$aic_ns < eva_result$nonstationary$aic_stationary, na.rm = TRUE)
       n_ns_sig <- sum(eva_result$nonstationary$p_lrt < 0.05, na.rm = TRUE)
-      updates[["eva.nonstationary.n_worse_aic"]] <- n_ns_worse_aic
+      updates[["eva.nonstationary.n_better_aic"]] <- n_ns_better_aic
+      # LRT-significant but AIC prefers stationary: only possible for 0 < D < 2
+      updates[["eva.nonstationary.n_lrt_aic_conflict"]] <-
+        sum(eva_result$nonstationary$p_lrt < 0.05 &
+            eva_result$nonstationary$aic_ns > eva_result$nonstationary$aic_stationary, na.rm = TRUE)
       updates[["eva.nonstationary.n_significant_lrt"]] <- n_ns_sig
       updates[["eva.nonstationary.n_total"]] <- nrow(eva_result$nonstationary)
       updates[["eva.nonstationary.aic_gap.range_min"]] <-

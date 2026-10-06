@@ -1,6 +1,6 @@
 # Extreme Value Analysis Report
 
-**Generated:** 2026-08-21 10:33:07 CEST
+**Generated:** 2026-10-06 14:40:42 CEST
 
 ## 1. Return levels (stationary GEV, °C anomaly)
 
@@ -27,22 +27,22 @@
 
 | Series | Season | μ slope | LRT p | AIC stat | AIC ns |
 |---|---|---|---|---|---|
-| sd22_surface | DJF | 0.0353 | 0.000 | -224.9 | -185.8 |
-| sd22_bottom | DJF | 0.0198 | 0.000 | -138.0 | -99.2 |
-| sd24_surface | DJF | 0.0290 | 0.000 | -200.5 | -164.7 |
-| sd24_bottom | DJF | 0.0256 | 0.000 | -176.6 | -136.9 |
-| sd22_surface | MAM | 0.0433 | 0.000 | -255.7 | -210.6 |
-| sd22_bottom | MAM | 0.0152 | 0.000 | -131.8 | -103.3 |
-| sd24_surface | MAM | 0.0415 | 0.000 | -263.1 | -220.5 |
-| sd24_bottom | MAM | 0.0264 | 0.000 | -194.9 | -158.7 |
-| sd22_surface | JJA | 0.0183 | 0.004 | -242.4 | -232.3 |
-| sd22_bottom | JJA | 0.0172 | 0.000 | -123.6 | -91.6 |
-| sd24_surface | JJA | 0.0249 | 0.000 | -245.0 | -228.6 |
-| sd24_bottom | JJA | 0.0155 | 0.000 | -182.3 | -166.0 |
-| sd22_surface | SON | 0.0259 | 0.000 | -207.6 | -179.4 |
-| sd22_bottom | SON | 0.0166 | 0.000 | -138.3 | -109.6 |
-| sd24_surface | SON | 0.0201 | 0.000 | -207.3 | -189.2 |
-| sd24_bottom | SON | 0.0153 | 0.000 | -163.3 | -145.7 |
+| sd22_surface | DJF | 0.0353 | 0.000 | 236.9 | 201.8 |
+| sd22_bottom | DJF | 0.0198 | 0.000 | 150.0 | 115.2 |
+| sd24_surface | DJF | 0.0290 | 0.000 | 212.5 | 180.7 |
+| sd24_bottom | DJF | 0.0256 | 0.000 | 188.6 | 152.9 |
+| sd22_surface | MAM | 0.0433 | 0.000 | 267.7 | 226.6 |
+| sd22_bottom | MAM | 0.0152 | 0.000 | 143.8 | 119.3 |
+| sd24_surface | MAM | 0.0415 | 0.000 | 275.1 | 236.5 |
+| sd24_bottom | MAM | 0.0264 | 0.000 | 206.9 | 174.7 |
+| sd22_surface | JJA | 0.0183 | 0.004 | 254.4 | 248.3 |
+| sd22_bottom | JJA | 0.0172 | 0.000 | 135.6 | 107.6 |
+| sd24_surface | JJA | 0.0249 | 0.000 | 257.0 | 244.6 |
+| sd24_bottom | JJA | 0.0155 | 0.000 | 194.3 | 182.0 |
+| sd22_surface | SON | 0.0259 | 0.000 | 219.6 | 195.4 |
+| sd22_bottom | SON | 0.0166 | 0.000 | 150.3 | 125.6 |
+| sd24_surface | SON | 0.0201 | 0.000 | 219.3 | 205.2 |
+| sd24_bottom | SON | 0.0153 | 0.000 | 175.3 | 161.7 |
 
 ## 3. Record-shattering counts (RP ≥ 1000 yr under non-stationary GEV)
 

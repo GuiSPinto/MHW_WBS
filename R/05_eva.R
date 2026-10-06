@@ -112,18 +112,18 @@ fit_gev_pooled_shape <- function(combined_df) {
 }
 
 #' Non-stationary GEV: location varies linearly with year.
-#' Refits from multiple starting values where the two models' log-likelihoods
-#' are far apart relative to their parameter-count difference (reviewer
-#' Stage 2, 2.4: an AIC gap alongside a highly significant LRT can indicate
-#' the non-stationary optimizer converged to a degenerate solution rather
-#' than a genuinely better fit) and keeps the best-converged result, so the
-#' reported AIC reflects the true optimum rather than an optimizer artefact.
+#' Refits the non-stationary model from jittered starting values and keeps
+#' the best (lowest negative log-likelihood) result, so the reported fit is
+#' not a poor local optimum. AIC and the LRT statistic are both computed from
+#' the same two fitted objects (see the sign note below).
 fit_gev_nonstationary <- function(years, annual_max_values, n_restarts = 5L, seed = 20260424) {
   ok <- is.finite(annual_max_values)
   yr <- years[ok]; v <- annual_max_values[ok]
   if (length(v) < 15L) return(list(fit_stat = NULL, fit_ns = NULL, p_lrt = NA_real_,
                                     mu_intercept = NA, mu_slope = NA,
-                                    aic_stat = NA, aic_ns = NA,
+                                    aic_stat = NA_real_, aic_ns = NA_real_,
+                                    nllh_stat = NA_real_, nllh_ns = NA_real_,
+                                    df_stat = NA_integer_, df_ns = NA_integer_, lrt_stat = NA_real_,
                                     convergence_stat = NA_integer_, convergence_ns = NA_integer_,
                                     n_restarts_improved = NA_integer_))
   yr_centred <- yr - mean(yr)
@@ -137,7 +137,9 @@ fit_gev_nonstationary <- function(years, annual_max_values, n_restarts = 5L, see
   if (is.null(fit_ns)) {
     return(list(fit_stat = fit_s, fit_ns = NULL, p_lrt = NA_real_,
                 mu_intercept = NA, mu_slope = NA,
-                aic_stat = NA, aic_ns = NA,
+                aic_stat = NA_real_, aic_ns = NA_real_,
+                nllh_stat = NA_real_, nllh_ns = NA_real_,
+                df_stat = NA_integer_, df_ns = NA_integer_, lrt_stat = NA_real_,
                 convergence_stat = unname(fit_s$results$convergence), convergence_ns = NA_integer_,
                 n_restarts_improved = NA_integer_))
   }
@@ -166,13 +168,43 @@ fit_gev_nonstationary <- function(years, annual_max_values, n_restarts = 5L, see
 
   lrt <- tryCatch(extRemes::lr.test(fit_s, fit_ns),
                   error = function(e) list(p.value = NA_real_))
+
+  # extRemes::fevd stores the NEGATIVE log-likelihood in results$value, so
+  # AIC = 2*nllh + 2k. (An earlier version used -2*nllh, flipping the sign of
+  # the likelihood term and so reversing which model AIC favoured.) Both AICs
+  # and the LRT statistic come from these same two fitted objects.
+  nllh_stat <- unname(fit_s$results$value)
+  nllh_ns   <- unname(fit_ns$results$value)
+  df_stat <- length(fit_s$results$par)
+  df_ns   <- length(fit_ns$results$par)
+  aic_stat <- 2 * nllh_stat + 2 * df_stat
+  aic_ns   <- 2 * nllh_ns   + 2 * df_ns
+  lrt_stat <- 2 * (nllh_stat - nllh_ns)
+
+  # Consistency guards: ns nests stat, so (1) D >= 0 up to optimiser
+  # tolerance, (2) AIC_ns = AIC_stat + 2*(df_ns - df_stat) - D, and (3) the
+  # P-value from lr.test equals the chi-square tail of the D computed here.
+  if (is.finite(lrt_stat)) {
+    if (lrt_stat < -1e-6) {
+      warning("Non-stationary GEV has lower maximised likelihood than the nested stationary fit (D = ",
+              signif(lrt_stat, 4), "); optimiser failure suspected.")
+    }
+    stopifnot(isTRUE(all.equal(aic_ns, aic_stat + 2 * (df_ns - df_stat) - lrt_stat,
+                               tolerance = 1e-8)))
+    p_check <- stats::pchisq(max(lrt_stat, 0), df = df_ns - df_stat, lower.tail = FALSE)
+    if (is.finite(lrt$p.value)) {
+      stopifnot(isTRUE(all.equal(as.numeric(lrt$p.value), p_check, tolerance = 1e-4)))
+    }
+  }
+
   list(
     fit_stat = fit_s, fit_ns = fit_ns,
     p_lrt = as.numeric(lrt$p.value),
     mu_intercept = unname(fit_ns$results$par["mu0"]),
     mu_slope = unname(fit_ns$results$par["mu1"]),
-    aic_stat = -2 * fit_s$results$value + 2 * length(fit_s$results$par),
-    aic_ns   = -2 * fit_ns$results$value + 2 * length(fit_ns$results$par),
+    aic_stat = aic_stat, aic_ns = aic_ns,
+    nllh_stat = nllh_stat, nllh_ns = nllh_ns,
+    df_stat = df_stat, df_ns = df_ns, lrt_stat = lrt_stat,
     convergence_stat = unname(fit_s$results$convergence),
     convergence_ns = unname(fit_ns$results$convergence),
     n_restarts_improved = n_improved
@@ -388,7 +420,12 @@ run_eva_all <- function(series_data, baseline_period,
       series_id = sid, season = ssn,
       mu_intercept = ns$mu_intercept, mu_slope = ns$mu_slope,
       aic_stationary = ns$aic_stat, aic_ns = ns$aic_ns,
-      p_lrt = ns$p_lrt,
+      nllh_stationary = ns$nllh_stat, nllh_ns = ns$nllh_ns,
+      df_stationary = ns$df_stat, df_ns = ns$df_ns,
+      lrt_stat = ns$lrt_stat, p_lrt = ns$p_lrt,
+      p_lrt_text = ifelse(is.na(ns$p_lrt), NA_character_,
+                          ifelse(ns$p_lrt < 0.001, "<0.001", sprintf("%.3f", ns$p_lrt))),
+      delta_aic = ns$aic_ns - ns$aic_stat,
       convergence_stationary = ns$convergence_stat, convergence_ns = ns$convergence_ns,
       n_restarts_improved = ns$n_restarts_improved
     )

@@ -433,11 +433,10 @@
   "eva.record_shattering.ci_method_used": "normal",
   "eva.return_levels.n_extrapolated_beyond_n": 64,
   "eva.return_levels.n_maxima_min": 96,
-  "eva.nonstationary.n_worse_aic": 16,
   "eva.nonstationary.n_significant_lrt": 16,
   "eva.nonstationary.n_total": 16,
-  "eva.nonstationary.aic_gap.range_min": 10.1073964418758,
-  "eva.nonstationary.aic_gap.range_max": 45.116145320109,
+  "eva.nonstationary.aic_gap.range_min": -41.116145320109,
+  "eva.nonstationary.aic_gap.range_max": -6.10739644187584,
   "eva.nonstationary.n_nonconverged": 0,
   "eva.nonstationary.n_restarts_improved_any": 10,
   "counterfactual.seasonal_vs_median.pct_diff.range_min": 0.179533213644523,
@@ -465,5 +464,7 @@
   "fp.dlm_qr.grid_range_within_combo.worst_driver": "GMST",
   "mhw.median_duration_change_pct.range_min": 29.1666666666667,
   "mhw.median_duration_change_pct.range_max": 220.833333333333,
-  "eva.record_shattering.post2010": 5
+  "eva.record_shattering.post2010": 5,
+  "eva.nonstationary.n_better_aic": 16,
+  "eva.nonstationary.n_lrt_aic_conflict": 0
 }

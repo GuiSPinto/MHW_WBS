@@ -27,21 +27,23 @@ build_fig_05 <- function() {
     ncc_theme() +
     theme(legend.position = "right")
 
-  # Fill recoded to the AIC comparison (reviewer Stage 3, linked to 2.4):
-  # the LRT is significant (p<0.05) in all 16 combinations, so a
-  # significant/n.s. fill was a single uninformative colour throughout. AIC
-  # disagrees with the LRT in all 16 (prefers the simpler stationary model)
-  # but by a varying margin (10-45 AIC units) - that margin is the
-  # informative quantity, so fill encodes it continuously instead.
+  # Fill encodes dAIC = AIC_ns - AIC_stat. The LRT is significant (p<0.05) in
+  # all 16 combinations, so a significant/n.s. fill would be one uninformative
+  # colour. For nested models differing by one parameter dAIC = 2 - D, so AIC
+  # and the LRT necessarily agree here (dAIC < 0 favours the trend model);
+  # what varies is the strength of support, which the continuous fill shows.
+  # (An earlier version had a sign error in AIC and showed dAIC > 0 throughout.)
   ns <- ns |> dplyr::mutate(series_label = SERIES_LABELS[series_id],
                               aic_gap = .data$aic_ns - .data$aic_stationary)
   pb <- ggplot(ns, aes(x = factor(season, levels = SEASON_LEVELS), y = mu_slope, fill = aic_gap)) +
     geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50", linewidth = 0.3) +
     geom_col(width = 0.6) +
-    scale_fill_viridis_c(option = "magma", direction = -1, name = "AIC gap\n(non-stat − stat)") +
+    scale_fill_viridis_c(option = "magma", direction = 1, end = 0.9,
+                         name = "ΔAIC (non-stat − stat)",
+                         guide = guide_colourbar(title.position = "top")) +
     facet_wrap(~ factor(series_label, levels = SERIES_LABELS), nrow = 2) +
     labs(tag = "b", x = NULL, y = "Non-stat GEV mu slope",
-         subtitle = "16/16: LRT p<0.05, AIC favours stationary") +
+         subtitle = "16/16: LRT p<0.05 and AIC favours trend model") +
     ncc_theme() +
     theme(axis.text.x = element_text(angle = 45, hjust = 1),
           panel.spacing.x = grid::unit(3, "mm"))

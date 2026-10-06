@@ -118,3 +118,39 @@ test_that("fit_gev_nonstationary reports convergence codes and restart count", {
   expect_true(res$convergence_ns %in% c(0, 1))
   expect_true(is.numeric(res$n_restarts_improved))
 })
+
+test_that("fit_gev_nonstationary AIC and LRT come from the same fits (AIC_ns = AIC_stat + 2 - D)", {
+  set.seed(41)
+  yrs <- 1950:2024
+  vals <- (yrs - 1950) * 0.03 + evd::rgev(75, loc = 0, scale = 1, shape = 0.05)
+  res <- fit_gev_nonstationary(yrs, vals)
+  # nested, one extra parameter -> the identity must hold exactly
+  expect_equal(res$df_ns - res$df_stat, 1)
+  expect_equal(res$aic_ns, res$aic_stat + 2 - res$lrt_stat, tolerance = 1e-8)
+  # nested model can't fit worse (up to optimiser tolerance), so D >= 0, dAIC <= 2
+  expect_gte(res$lrt_stat, -1e-6)
+  expect_lte(res$aic_ns - res$aic_stat, 2 + 1e-6)
+  # reported P-value equals the chi-square tail of the same D
+  expect_equal(res$p_lrt, stats::pchisq(max(res$lrt_stat, 0), 1, lower.tail = FALSE),
+               tolerance = 1e-4)
+})
+
+test_that("fit_gev_nonstationary AIC uses +2*nllh (fevd stores NEGATIVE log-likelihood)", {
+  set.seed(42)
+  yrs <- 1950:2024
+  vals <- evd::rgev(75, loc = 1, scale = 0.5, shape = 0.1)
+  res <- fit_gev_nonstationary(yrs, vals)
+  p <- res$fit_stat$results$par
+  true_ll <- sum(extRemes::devd(vals, loc = p["location"], scale = p["scale"],
+                                shape = p["shape"], log = TRUE))
+  expect_equal(res$aic_stat, -2 * true_ll + 2 * 3, tolerance = 1e-6)
+})
+
+test_that("fit_gev_nonstationary with a strong trend favours the trend model on both AIC and LRT", {
+  set.seed(43)
+  yrs <- 1950:2024
+  vals <- (yrs - 1950) * 0.08 + evd::rgev(75, loc = 0, scale = 1, shape = 0)
+  res <- fit_gev_nonstationary(yrs, vals)
+  expect_lt(res$p_lrt, 0.05)
+  expect_lt(res$aic_ns, res$aic_stat)
+})

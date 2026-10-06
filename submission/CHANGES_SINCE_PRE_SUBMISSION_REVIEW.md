@@ -101,9 +101,9 @@ The co-headline pair (10 vs. 4) is now much better internally reconciled than it
 |---|---|---|---|
 | Abstract, Results, Discussion | "record-shattering" count = 60 (pre-review) | **10** (see bug-fix note above) | |
 | Results | ξ (shape parameter) never reported | ξ per series-season (Extended Data Table 10): range −0.389 to 0.050 (14/16 negative — physically sensible bounded tails), pooled-per-series range −0.218 to −0.039 (narrower, supporting "mostly small-sample noise" over "genuine seasonal difference") | Reviewer 2.3. |
-| Results | "significantly improved fit" (non-stationary GEV) | "a statistically detectable location trend" — reviewer's own suggested correction, since AIC prefers the stationary model in 16/16 cases despite LRT *P* < 0.05 in 16/16 | Reviewer 2.4. Investigated whether this is an optimizer artefact: all fits converged; jittered restarts improved 10/16 anyway (local convergence ≠ global optimum) but the AIC preference for the stationary model **persists even using the best-found fit** — so the disagreement is a genuine small-sample LRT/AIC property, not a fitting bug. |
+| Results | "significantly improved fit" (non-stationary GEV) | "a statistically detectable location trend", with AIC agreeing in 16/16 (ΔAIC −41.1 to −6.1) | Reviewer 2.4. **SUPERSEDED — see "AIC sign-error correction" below.** The first Stage 2 pass reported "AIC prefers the stationary model in 16/16 despite LRT *P* < 0.05" and attributed it to small-sample LRT behaviour; that was a sign error in the AIC formula, not a statistical property. |
 | Fig. 3d / Fig. 3a captions | No extrapolation caveat; claimed independent-day CIs (stale after Phase C) | Return periods beyond each fit's number of annual maxima flagged as extrapolations (64 of the return-level estimates across all fits); Fig. 3a caption corrected to describe the block bootstrap | |
-| Fig. 5b caption | No AIC caveat | Notes the AIC/LRT disagreement and points to Methods/ED Table 4; visual recolour left to Stage 3 (reviewer's own staging) | |
+| Fig. 5b caption | No AIC caveat | Describes the ΔAIC fill (negative = favours non-stationary) and states AIC and the LRT agree in 16/16 (superseded the original "disagreement" wording; see correction below) | |
 | Extended Data | 5 tables (pre-review), 9 (pre-Phase-D) | + **Table 10**: ξ + CI + method + pooled-ξ comparison per series-season; **Table 4** extended with convergence codes and restart-improvement counts | |
 | `outputs/tables/` | — | + `eva_shape_summary.csv`, `eva_pooled_shape.csv` | |
 | `R/05_eva.R` | — | + `gev_shape_ci()`, `fit_gev_pooled_shape()`; `fit_gev_stationary()` now attaches shape/CI/extrapolation info; `fit_gev_nonstationary()` now restarts from 5 jittered starting values and reports convergence codes; `classify_record_shattering()`'s CI bug fixed | |
@@ -215,7 +215,7 @@ Everything else was genuinely outstanding. Grouped by figure:
 
 **Fig. 4** (`R/fig_04_event_attribution.R`): panel d's series factor was using the same level order as panels b/c, but a discrete ggplot y-axis puts the first level at the *bottom* while facet reading order puts it *first* (top-left) — reversed the levels for panel d only so the visual order now matches.
 
-**Fig. 5** (`R/fig_05_record_shattering.R`): panel b's fill recoded from LRT significant/n.s. (uninformative — true for all 16 combinations) to the continuous AIC gap (10–45 units, varies genuinely per combination) — this is the Stage 2/2.4 finding made visible, closing the loop Phase D deliberately left open for this stage; panel d now joins against a complete (series × season) grid so all 16 cells render, with 0 shown explicitly for the 7 that previously left blank tiles.
+**Fig. 5** (`R/fig_05_record_shattering.R`): panel b's fill recoded from LRT significant/n.s. (uninformative — true for all 16 combinations) to the continuous ΔAIC (now −41 to −6 after the AIC sign-error correction below; originally shown as +10 to +45, which was wrong); panel d now joins against a complete (series × season) grid so all 16 cells render, with 0 shown explicitly for the 7 that previously left blank tiles.
 
 | `outputs/tables/` additions | Why |
 |---|---|
@@ -223,3 +223,27 @@ Everything else was genuinely outstanding. Grouped by figure:
 | (return_levels gained `ci_lower`/`ci_upper`/`ci_method` columns) | Fig. 3d ribbons |
 
 Tests: +3 in `test-eva.R` (plotting positions sorted with increasing empirical return period; return-level CI brackets the point estimate; `run_eva_all` surfaces `plotting_positions`). No test changes needed for the pure-plotting fixes (figs 1, 2, 4, 5b/5d) since they don't change any analysis output, only how existing data is drawn — verified visually instead. 210/210 passing.
+
+---
+
+## AIC sign-error correction (post-Stage 4; external reviewer follow-up)
+
+**Finding.** Extended Data Table 4's AIC values were computed with the wrong sign on the likelihood term. `extRemes::fevd()` stores the *negative* log-likelihood in `results$value`; `fit_gev_nonstationary()` (`R/05_eva.R`) used `AIC = -2*value + 2k` instead of `+2*value + 2k`. The bug dates from the original EVA commit (`27c5a64`), predating this review branch; Stage 2 task 2.4 investigated the resulting "AIC/LRT disagreement" without testing the identity ΔAIC = 2 − D, and wrongly attributed it to small-sample LRT behaviour.
+
+**Evidence.** For nested models differing by one parameter ΔAIC = 2 − D ≤ 2 always. Recomputing D = 2(nllh_stat − nllh_ns) from the same fits reproduces every reported `p_lrt` exactly (e.g. sd22_surface JJA: D = 8.107, P = 0.0044), confirming the likelihoods and LRT were right and only the AIC formula was wrong. Different-n, jitter and Gumbel-vs-GEV explanations were ruled out (both fits use the same data vector and are GEV).
+
+| Item | Before (wrong) | After (corrected) |
+|---|---|---|
+| AIC preference | stationary favoured 16/16 | non-stationary favoured 16/16 |
+| ΔAIC (ns − stat) | +10.11 to +45.12 | −41.12 to −6.11 |
+| AIC/LRT conflicts | 16/16 | 0/16 (can only occur for 0 < D < 2) |
+| ED Table 4 AIC columns | e.g. −224.9 / −185.8 | e.g. 236.9 / 201.8 |
+| Record-shattering counts, return levels, ξ | unchanged (AIC not used there) | unchanged |
+
+**Code.** `fit_gev_nonstationary()` now computes AIC from `+2*nllh`, returns `nllh_*`, `df_*`, `lrt_stat`, warns if D < 0, and asserts AIC_ns = AIC_stat + 2·Δdf − D and that `lr.test`'s P matches the χ² tail of D; ED Table 4 CSV gains those columns; `_targets.R` keys `n_worse_aic` → `n_better_aic` (+ `n_lrt_aic_conflict`); Fig. 5b fill/subtitle updated. Tests: +3 in `test-eva.R`.
+
+**Text.** Results (non-stationary GEV sentence): disagreement and "small-sample" explanation removed, replaced by agreement statement. Fig. 5b caption and ED Table 4 caption rewritten. Methods: AIC/LRT consistency identity stated; the "rule out disagreement" framing of the restart check removed.
+
+**ED Table 4 redesign and independent validation.** The rendered table now shows `nllh_stationary`, `nllh_ns`, `lrt_stat` (D), `p_lrt_text` ("<0.001" instead of 0.000), both AICs and `delta_aic`; the two `convergence_*` columns (0 in all 32 fits) moved to the caption ("0 of 32 did not converge"). All 16 rows were re-fitted independently with `evd::fgev` (stationary and `nsloc` trend) and a hand-written GEV likelihood optimised with Nelder–Mead: negative log-likelihoods agree with the pipeline to < 1e-4 in every row; D ≥ 0 and ΔAIC ≤ 2 hold in all rows; ΔAIC = 2 − D to 1e-15; reported *P* equals the χ²₁ tail of D to 1e-15; AIC = 2·nllh + 2k to 1e-14. Slopes μ₁ are positive in all rows (0.015–0.043 °C yr⁻¹, i.e. 0.15–0.43 °C per decade) and correlate 0.98 with simple OLS slopes of the same maxima. Note: DJF fits use 74 annual maxima (the first winter, 1950, is incomplete), the other seasons 75.
+
+A frozen copy of the corrected manuscript is saved as `manuscript/draft_2026-10-06_aic-sign-fix.md` for later side-by-side checking against `manuscript/draft.md` history.
