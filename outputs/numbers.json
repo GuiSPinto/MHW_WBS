@@ -466,5 +466,9 @@
   "mhw.median_duration_change_pct.range_max": 220.833333333333,
   "eva.record_shattering.post2010": 5,
   "eva.nonstationary.n_better_aic": 16,
-  "eva.nonstationary.n_lrt_aic_conflict": 0
+  "eva.nonstationary.n_lrt_aic_conflict": 0,
+  "toe.primary.ci_width_min": 3,
+  "toe.primary.ci_width_max": 29,
+  "toe.primary.ci_width_median": 12,
+  "toe.primary.sd24_bottom.son.pct_emerged": 61
 }

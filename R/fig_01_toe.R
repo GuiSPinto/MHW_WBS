@@ -4,9 +4,24 @@ library(here)
 source(here("R", "figures_theme.R"))
 
 build_fig_01 <- function() {
+  boot_n <- yaml::read_yaml(here("config", "parameters.yml"))$toe$bootstrap_n
+  # Interval labels for panel a. Replicates that never emerge by 2024 are dropped when
+  # the bootstrap interval is computed (R/01_toe.R), so where fewer than 95% of
+  # replicates emerged the upper limit is too early: those tiles carry a dagger
+  # (share of replicates emerged per combination: Table 1).
   toe_pri <- readr::read_csv(here("outputs", "tables", "toe_results_primary.csv"),
                               show_col_types = FALSE) |>
-    dplyr::mutate(baseline = "1950-1985")
+    dplyr::mutate(
+      baseline = "1950-1985",
+      pct_emerged = 100 * n_bootstrap_emerged / boot_n,
+      flag = ifelse(pct_emerged < 95, "†", ""),
+      tile_label = dplyr::case_when(
+        !is.na(toe_year) & !is.na(ci_lower) ~
+          sprintf("%d\n[%d–%d]%s", as.integer(toe_year), as.integer(ci_lower), as.integer(ci_upper), flag),
+        is.na(toe_year) & !is.na(ci_lower) ~
+          sprintf("n.e.\n[%d–…]%s", as.integer(ci_lower), flag),
+        is.na(toe_year) ~ sprintf("n.e.%s", flag),
+        TRUE ~ as.character(toe_year)))
   seasonal <- readr::read_csv(here("outputs", "tables", "seasonal_means.csv"),
                                show_col_types = FALSE)
   toe_sweep <- readr::read_csv(here("outputs", "tables", "toe_endyear_sweep.csv"),
@@ -16,8 +31,9 @@ build_fig_01 <- function() {
                               y = factor(series_id, levels = names(SERIES_LABELS)),
                               fill = toe_year)) +
     geom_tile(colour = "white", linewidth = 0.5) +
-    geom_text(aes(label = ifelse(is.na(toe_year), "n.e.", as.character(toe_year))),
-              size = 2.2, colour = "white", fontface = "bold") +
+    geom_text(aes(label = tile_label, colour = !is.na(toe_year) & toe_year <= 2010),
+              size = 1.9, fontface = "bold", lineheight = 0.9, show.legend = FALSE) +
+    scale_colour_manual(values = c(`TRUE` = "grey15", `FALSE` = "white"), guide = "none") +
     scale_fill_viridis_c(option = "plasma", direction = -1, na.value = "grey70",
                          name = "ToE year",
                          breaks = scales::breaks_width(5),
@@ -40,14 +56,17 @@ build_fig_01 <- function() {
              ymin = bs$baseline_mean - 2 * bs$baseline_sd,
              ymax = bs$baseline_mean + 2 * bs$baseline_sd,
              fill = "grey85", alpha = 0.5) +
+    annotate("rect", xmin = bs$ci_lower, xmax = bs$ci_upper, ymin = -Inf, ymax = Inf,
+             fill = "darkred", alpha = 0.10) +
     geom_point(aes(y = mean_temp_c), size = 0.6, colour = "grey60") +
     geom_line(data = data.frame(year = lo$x, signal = lo$y),
               aes(x = year, y = signal), colour = SERIES_COLOURS["sd22_bottom"], linewidth = 0.8) +
     geom_hline(yintercept = threshold, linetype = "dashed", colour = "darkred", linewidth = 0.4) +
     geom_vline(xintercept = bs$toe_year, colour = "darkred", linewidth = 0.4) +
-    annotate("text", x = bs$toe_year + 1, y = threshold + 0.2,
-             label = sprintf("ToE = %d", as.integer(bs$toe_year)),
-             colour = "darkred", size = 2.5, hjust = 0) +
+    annotate("text", x = bs$toe_year - 1.5, y = Inf,
+             label = sprintf("ToE = %d\n(90%% CI %d–%d)", as.integer(bs$toe_year),
+                             as.integer(bs$ci_lower), as.integer(bs$ci_upper)),
+             colour = "darkred", size = 2.3, hjust = 1, vjust = 1.3, lineheight = 0.9) +
     labs(tag = "b", x = NULL, y = "JJA mean T (degC)",
          subtitle = "SD22 bottom, JJA") +
     ncc_theme()

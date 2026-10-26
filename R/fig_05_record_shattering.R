@@ -10,12 +10,18 @@ build_fig_05 <- function() {
                           show_col_types = FALSE)
 
   cls <- cls |> dplyr::mutate(series_label = SERIES_LABELS[series_id])
+  baseline_end <- yaml::read_yaml(here("config", "parameters.yml"))$baselines$primary[2]
 
   pa <- ggplot(cls, aes(x = season_year, y = factor(season, levels = rev(SEASON_LEVELS)),
                           fill = factor(classification,
                                          levels = c("normal", "elevated",
                                                     "record_breaking", "record_shattering")))) +
     geom_tile() +
+    # Dashed line at the end of the 1950-1985 baseline: record-breaking and
+    # record-shattering are only assigned to the right of it; to the left,
+    # "elevated" just means above the baseline 10-year return level.
+    geom_vline(xintercept = baseline_end + 0.5, linetype = "dashed",
+               colour = "grey20", linewidth = 0.35) +
     scale_fill_manual(
       values = c(normal = "grey85", elevated = "#fee08b",
                   record_breaking = "#fc8d59", record_shattering = "#b30000"),

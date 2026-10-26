@@ -246,4 +246,68 @@ Tests: +3 in `test-eva.R` (plotting positions sorted with increasing empirical r
 
 **ED Table 4 redesign and independent validation.** The rendered table now shows `nllh_stationary`, `nllh_ns`, `lrt_stat` (D), `p_lrt_text` ("<0.001" instead of 0.000), both AICs and `delta_aic`; the two `convergence_*` columns (0 in all 32 fits) moved to the caption ("0 of 32 did not converge"). All 16 rows were re-fitted independently with `evd::fgev` (stationary and `nsloc` trend) and a hand-written GEV likelihood optimised with Nelder–Mead: negative log-likelihoods agree with the pipeline to < 1e-4 in every row; D ≥ 0 and ΔAIC ≤ 2 hold in all rows; ΔAIC = 2 − D to 1e-15; reported *P* equals the χ²₁ tail of D to 1e-15; AIC = 2·nllh + 2k to 1e-14. Slopes μ₁ are positive in all rows (0.015–0.043 °C yr⁻¹, i.e. 0.15–0.43 °C per decade) and correlate 0.98 with simple OLS slopes of the same maxima. Note: DJF fits use 74 annual maxima (the first winter, 1950, is incomplete), the other seasons 75.
 
-A frozen copy of the corrected manuscript is saved as `manuscript/draft_2026-10-06_aic-sign-fix.md` for later side-by-side checking against `manuscript/draft.md` history.
+A cumulative review copy of the manuscript (kept in step with `manuscript/draft.md` as the review rounds are worked through) is saved as `manuscript/draft_review-copy.md` for later side-by-side checking against `manuscript/draft.md` history.
+
+**Discussion sentence added (record-shattering paragraph).** After the sentence aligning the baseline-stationary framing with the rest of the cascade: "Both the likelihood-ratio test (16 of 16 …) and AIC (16 of 16) support a time-varying location parameter (Extended Data Table 4), which is why we reference the classification to the 1950–1985 baseline rather than to a full-record stationary fit, whose tail would already include the warming it is meant to be compared against." Counts are injected from `numbers.json`. The frozen copy `manuscript/draft_review-copy.md` was refreshed to include it.
+
+---
+
+## ToE bootstrap-interval reporting (post-Stage 4; external reviewer follow-up)
+
+**Finding.** `block_bootstrap_toe()` / `run_toe_one()` (`R/01_toe.R`) drop bootstrap replicates in which the signal never emerges by 2024 and take the 5th/95th percentiles of the survivors. Those replicates are right-censored (emergence after 2024), so the upper limit is biased early wherever >5% of replicates are dropped (5 of 16 combinations), and combinations with no point ToE (sd22_bottom MAM) can still receive an interval while others (sd22_surface JJA, 1.2% emerged) receive none. Intervals are 3–29 years wide (median 12 over the 14 emerged combinations). Note on the reviewer's wording: the bootstrap does re-estimate the LOWESS smoother and baseline μ/σ in every replicate; what is held fixed is the underlying signal (residual bootstrap), so signal-shape uncertainty is not propagated. Fig. 1 also drew no intervals although the caption claimed them for panels a and c.
+
+**Decision.** Analysis code unchanged; the limitation is reported explicitly instead.
+
+| Item | Before | After |
+|---|---|---|
+| Abstract | "ToE between 2005 and 2019" | "central ToE estimates between 2005 and 2019 (90% intervals 3–29 years wide)" |
+| Results | "central ToE estimates spanning 2005 to 2019"; "the earliest emergence, 2005, is a three-way tie" | adds interval widths (median 12) and that central estimates are not precisely resolved dates; "three-way tie" replaced by "shared by three combinations… intervals overlap almost entirely, so the order is not resolved"; latest estimate (SD24 bottom SON 2019) noted as emerging in only 61% of replicates, so its upper limit is a lower bound |
+| Methods | bootstrap described without censoring | states exclusion of non-emerging replicates, the early bias in the upper limit where >5% are excluded, and that signal-shape uncertainty is not propagated |
+| Table 1 | toe_year, ci_lower, ci_upper, snr, permanent (NA shown as —) | `toe_table1_display.csv`: ToE ("n.e." where not emerged), 90% interval text, **% replicates emerged**, SNR, permanent (yes/no); † where <95% emerged; n.e. rows show lower bound only (sd22_bottom MAM) or "not estimable" (sd22_surface JJA); caption explains the exclusion |
+| Fig. 1a | year only | year + bracketed 90% interval, † flag; dark text on light tiles |
+| Fig. 1b | line only | shaded 90% interval band + "ToE = 2005 (90% CI 2001–2018)" label |
+| Fig. 1c | caption claimed an interval | none shown (SNR was never bootstrapped); caption now says so |
+| Fig. 1 caption | "Confidence intervals in a and c…" | describes intervals in a and b, the exclusion rule, † and a pointer to Table 1 |
+
+**Code.** `format_toe_table1()` / `write_toe_table1_display()` (`R/01_toe.R`), new target `toe_table1_csv` (also a dependency of `manuscript_draft`), new numbers keys `toe.primary.ci_width_{min,max,median}` and `toe.primary.sd24_bottom.son.pct_emerged` (`_targets.R`), `R/fig_01_toe.R`. Tests: +1 (`test-toe.R`); 225/225 pass. This round is included in the cumulative review copy `manuscript/draft_review-copy.md` (AIC fix + Discussion sentence + ToE interval reporting).
+
+---
+
+## Non-independence of the 16 series–season combinations (post-Stage 4; external reviewer follow-up)
+
+**Finding.** SD22/SD24 are adjacent sub-basins, each with surface and bottom series, driven by the same regional atmosphere, so the 16 series–season combinations are strongly dependent and the effective number of independent units is far below 16. An informal, **non-pipeline** check (not reported in the manuscript) found detrended seasonal-mean correlations of r ≈ 0.96 between SD22 and SD24 surface, r ≈ 0.4 between SD22 surface and bottom, SD24 surface–bottom r ≈ 0.9 in DJF/MAM falling to ≈ 0.2 in JJA, and an effective number of independent units of roughly 3–5 of 16 (participation ratio of the correlation matrix; method-dependent). The 10 record-shattering events are about five distinct episodes (six of ten in SD22 bottom, five of those in 2021–2024).
+
+**Decision.** No code or new analysis; the limitation is stated qualitatively so that every number in the manuscript still comes from the pipeline.
+
+| Item | Change |
+|---|---|
+| Abstract | "(strongly correlated records, not independent confirmations)" after the GMST "all 16" claim; record-shattering extremes "clustered in a few distinct episodes" |
+| Results, ToE paragraph | new sentence: counts reflect consistency of one regional signal, not 16 independent confirmations |
+| Results, record-shattering | new sentence: most events fall in SD22 bottom in successive recent seasons (Fig. 5d), so fewer distinct episodes than events |
+| Limitations | new paragraph on dependence of the combinations, clustered events, no multiplicity correction, and that between-series differences are the informative use of the combinations; effective N explicitly not estimated formally |
+| Not done | the optional "(on correlated records; see Limitations)" parenthetical on the non-stationary GEV sentence; Extended Data correlation/effective-N tables (would need new code) |
+
+**Review copy.** `manuscript/draft_review-copy.md` is regenerated from `manuscript/draft.md` with every text change since the Stage 0–4 draft (commit `fdd13be`) marked: added text in red, removed prose in red strikethrough, changed table rows shown in red (old rows not shown). It uses inline HTML styles, which GitHub's markdown view strips; view it in an editor preview or convert it to .docx.
+
+---
+
+## Annual vs seasonal DLM: AMO sign and identifiability checks (post-Stage 4; external reviewer follow-up)
+
+**Finding.** Extended Data Table 13's `gamma_headline` (AMO −0.560 to −0.984) is the **annual-series** DLM γ (identical to `fingerprinting_dlm.csv`), whereas Extended Data Table 1 and the counterfactual use the **seasonal** DLM (AMO series medians 0.309–0.763; positive in 14 of 16 individual seasonal fits, the two negatives non-significant; 2 of 16 detected, both positive). The Stage 2 / Task 2.9 identifiability sensitivities (no-level refit, fixed-Q/H grid; `run_dlm_qr_sensitivity_all`, `_targets.R` ~l.608) were run on the annual series for convenience and the Results then described "the AMO fingerprint's negative sign" as if it applied to the headline fits. The Q/H range quoted in Results (0.000–1.06) is the seasonal range but cited Extended Data Table 13 (annual, max 0.415). The annual fits also detect GMST in only 1 of 4 series (seasonal: 16/16), so they are not a stand-in for the headline model. The sign of the seasonal γ_AMO was never tested for robustness.
+
+**Decision.** No code change; text and captions now state which model each statistic comes from and that the seasonal check was not done.
+
+| Item | Change |
+|---|---|
+| Results (DLM paragraph) | Q/H range labelled as seasonal; new shortened passage: checks run on the annual DLM, annual γ_AMO negative and flips without the latent level (4/4; 4/12 overall) while the seasonal headline γ_AMO is positive in every series median; sign untested on seasonal fits, so seasonal γ_AMO (2/16 detected) is weakly constrained. Fixed-Q/H grid sentence scoped to "the annual fits"/"annual γ" |
+| Methods | sensitivities stated to be run on the annual-series fits, not the seasonal fits; Q/H "recorded" per fit rather than "reported" in Extended Data Table 13 |
+| Extended Data Table 13 caption | `gamma_headline` is the annual-series fit, not the seasonal headline γ of Extended Data Table 1 (can differ in sign, notably AMO) |
+| Limitations | the AMO-sign caveat is rewritten to say the check was on annual fits and not repeated on the seasonal fits whose γ_AMO enters the counterfactual |
+
+**Open (needs code, deferred by decision).** Running the no-level and fixed-Q/H checks on the seasonal fits would close this properly.
+
+---
+
+## Fig. 5a baseline marker (post-Stage 4; reader-clarity fix)
+
+Yellow "elevated" tiles in 1950–1985 were easy to misread as early records. In the baseline period only *normal*/*elevated* are possible (elevated = at or above the baseline 10-year return level; 41 of 572 baseline cells, 7.2%); record-breaking and record-shattering are assigned only after 1985 (all 10 record-shattering events are 1990 or later). `R/fig_05_record_shattering.R`: a dashed vertical line at the end of the baseline (`baselines.primary[2] + 0.5`, read from `config/parameters.yml`) is added to every facet of panel a. Fig. 5 caption: baseline years are "to the left of the dashed vertical line… elevated marks exceedance of the baseline 10-year return level, not a record."

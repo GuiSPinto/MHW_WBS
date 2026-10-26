@@ -257,6 +257,12 @@ list(
     format = "file"
   ),
   tar_target(
+    toe_table1_csv,
+    write_toe_table1_display(toe_primary, parameters$toe$bootstrap_n,
+                             here::here("outputs", "tables", "toe_table1_display.csv")),
+    format = "file"
+  ),
+  tar_target(
     toe_recent_csv,
     write_toe_results(toe_recent, here::here("outputs", "tables", "toe_results_recent.csv")),
     format = "file"
@@ -429,6 +435,17 @@ list(
       updates[["snr.primary.range_max"]] <- max(toe_primary$snr, na.rm = TRUE)
       updates[["toe.primary.n_emerged"]] <- sum(!is.na(toe_primary$toe_year))
       updates[["toe.primary.n_total"]] <- nrow(toe_primary)
+
+      # Bootstrap-interval width and the share of replicates that emerged by 2024
+      # (replicates that never emerge are dropped from the interval; see Table 1).
+      em <- toe_primary[!is.na(toe_primary$toe_year) & !is.na(toe_primary$ci_lower), ]
+      ci_w <- em$ci_upper - em$ci_lower
+      updates[["toe.primary.ci_width_min"]] <- min(ci_w)
+      updates[["toe.primary.ci_width_max"]] <- max(ci_w)
+      updates[["toe.primary.ci_width_median"]] <- stats::median(ci_w)
+      sd24b_son <- toe_primary[toe_primary$series_id == "sd24_bottom" & toe_primary$season == "SON", ]
+      updates[["toe.primary.sd24_bottom.son.pct_emerged"]] <-
+        round(100 * sd24b_son$n_bootstrap_emerged / parameters$toe$bootstrap_n, 0)
 
       # --- ToE permanence (reviewer Stage 2, Task 2.1) ----------------------
       emerged <- toe_primary[!is.na(toe_primary$toe_year), ]
@@ -1251,7 +1268,8 @@ list(
     {
       # Force numbers manifest dependency by referencing the targets
       # that write into outputs/numbers.json
-      .deps <- list(numbers_phase2, numbers_phase3, numbers_phase4, numbers_phase5)
+      .deps <- list(numbers_phase2, numbers_phase3, numbers_phase4, numbers_phase5,
+                    toe_table1_csv)
       inject_numbers(
         template_path = manuscript_template_file,
         numbers_path  = here::here("outputs", "numbers.json"),

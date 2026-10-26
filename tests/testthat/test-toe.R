@@ -126,3 +126,22 @@ test_that("run_toe_sweep tags rows with the swept baseline_end and covers the fu
   expect_equal(sort(unique(out$baseline_end)), 1975:1977)
   expect_equal(nrow(out), 3L)
 })
+
+test_that("format_toe_table1 flags low-emergence intervals and shows n.e. rows with lower bound only", {
+  df <- tibble::tibble(
+    series_id = c("a", "a", "b", "b"), season = c("DJF", "JJA", "DJF", "JJA"),
+    toe_year = c(2005L, 2018L, NA, NA),
+    ci_lower = c(2001L, 2016L, 2002L, NA), ci_upper = c(2018L, 2020L, 2017L, NA),
+    snr = c(3.2, 2.02, 1.92, 1.47),
+    permanent = c(FALSE, TRUE, NA, NA),
+    n_bootstrap_emerged = c(1000L, 499L, 660L, 12L)
+  )
+  out <- format_toe_table1(df, bootstrap_n = 1000)
+  expect_equal(out$toe_year, c("2005", "2018", "n.e.", "n.e."))
+  expect_equal(out$ci_90[1], "2001\u20132018")                 # fully emerged: no dagger
+  expect_match(out$ci_90[2], "2016\u20132020\u2020")           # 49.9% emerged: dagger
+  expect_equal(out$ci_90[3], "\u22652002 (lower bound only)\u2020")
+  expect_equal(out$ci_90[4], "not estimable\u2020")
+  expect_equal(out$pct_emerged, c("100.0%", "49.9%", "66.0%", "1.2%"))
+  expect_equal(out$permanent, c("no", "yes", "\u2014", "\u2014"))
+})

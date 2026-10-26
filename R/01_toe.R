@@ -189,6 +189,42 @@ run_toe_sweep <- function(seasonal_table, start_year, end_years, params) {
   })
 }
 
+#' Presentation table for Table 1 (manuscript): ToE with its bootstrap interval and
+#' the share of bootstrap replicates in which emergence occurred by the end of the
+#' record. Replicates that never emerge are dropped when the interval is computed
+#' (see `run_toe_one()`), so the interval's upper limit is too early whenever more
+#' than `100 - flag_below_pct`% of replicates are dropped - those rows are marked with
+#' a dagger. 'n.e.' rows show only the lower bound (or "not estimable" if fewer than
+#' 50 replicates emerged, in which case `ci_lower` is NA). Presentation only; the
+#' analysis outputs are unchanged.
+format_toe_table1 <- function(df, bootstrap_n, flag_below_pct = 95) {
+  pct <- 100 * df$n_bootstrap_emerged / bootstrap_n
+  dagger <- ifelse(pct < flag_below_pct, "†", "")
+  ci_text <- dplyr::case_when(
+    !is.na(df$toe_year) & !is.na(df$ci_lower) ~
+      sprintf("%d–%d%s", as.integer(df$ci_lower), as.integer(df$ci_upper), dagger),
+    is.na(df$toe_year) & !is.na(df$ci_lower) ~
+      sprintf("≥%d (lower bound only)%s", as.integer(df$ci_lower), dagger),
+    TRUE ~ paste0("not estimable", dagger)
+  )
+  tibble::tibble(
+    series_id = df$series_id,
+    season = df$season,
+    toe_year = ifelse(is.na(df$toe_year), "n.e.", as.character(as.integer(df$toe_year))),
+    ci_90 = ci_text,
+    pct_emerged = sprintf("%.1f%%", pct),
+    snr = sprintf("%.2f", df$snr),
+    permanent = dplyr::case_when(is.na(df$permanent) ~ "—",
+                                  df$permanent ~ "yes", TRUE ~ "no")
+  )
+}
+
+write_toe_table1_display <- function(df, bootstrap_n, out_path) {
+  dir.create(dirname(out_path), recursive = TRUE, showWarnings = FALSE)
+  readr::write_csv(format_toe_table1(df, bootstrap_n), out_path)
+  out_path
+}
+
 write_toe_results <- function(df, out_path) {
   dir.create(dirname(out_path), recursive = TRUE, showWarnings = FALSE)
   readr::write_csv(df, out_path)
